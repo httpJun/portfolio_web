@@ -20,8 +20,7 @@
 .
 ├── .github/workflows/
 │   └── deploy.yml        # main push → 자동 배포
-├── infra/
-│   └── setup-deploy.sh   # 배포용 AWS 리소스 생성 스크립트
+├── infra/terraform/      # EC2 · 보안 그룹 · EIP · IAM · S3 를 코드로 관리
 ├── site/                 # 서버의 /var/www/portfolio 에 배포되는 정적 파일
 │   ├── index.html        # 메인 페이지 (내용은 하단 DATA 객체에서 수정)
 │   ├── project1.html     # Project 01 — Movie Review DevOps 상세
@@ -58,13 +57,35 @@ git push ─▶ GitHub Actions
 | `--exact-timestamps` | 크기가 같은 수정(오타 한 글자)도 반영되도록 |
 | `concurrency` | 배포가 동시에 겹치지 않도록 |
 
-AWS 쪽 리소스(S3 버킷, EC2 역할, 배포 역할)는 [infra/setup-deploy.sh](infra/setup-deploy.sh) 로 생성합니다.
-저장소 Settings → Variables 에 `AWS_ROLE_ARN`, `DEPLOY_BUCKET`, `INSTANCE_ID` 가 필요합니다.
+저장소 Settings → Variables 에 `AWS_ROLE_ARN`, `DEPLOY_BUCKET`, `INSTANCE_ID` 가 필요합니다. (`terraform output github_variables` 와 같은 값)
+
+## 인프라 (Terraform)
+
+모든 AWS 리소스는 [infra/terraform](infra/terraform) 에서 관리합니다. 콘솔·CLI 로 먼저 만든 리소스를 `import` 블록으로 가져와 **교체·삭제 없이** 코드화했습니다.
+
+| 파일 | 리소스 |
+|---|---|
+| `network.tf` | 보안 그룹, 인바운드(22 관리자 IP / 80 / 443)·아웃바운드 규칙 |
+| `compute.tf` | EC2 (t4g.nano, IMDSv2, CPU credit standard), 탄력적 IP |
+| `iam.tf` | EC2 역할(SSM + 버킷 읽기), GitHub Actions OIDC 배포 역할 (최소 권한) |
+| `s3.tf` | 배포용 비공개 버킷 |
+| `imports.tf` | 기존 리소스 가져오기 (16개) |
+
+```bash
+cd infra/terraform
+terraform init
+terraform plan    # "No changes" 면 코드와 실제 인프라가 일치
+```
+
+- **State**: 버전 관리되는 비공개 S3 버킷 + S3 네이티브 잠금(`use_lockfile`). 상태 버킷은 Terraform 바깥에서 한 번만 생성
+- **안전장치**: EC2·EIP 에 `prevent_destroy`, AMI 변경은 `ignore_changes` 로 무시
+- **공유 리소스**: GitHub OIDC 공급자는 다른 프로젝트와 함께 쓰므로 `data` 소스로 읽기만 함
+- **집 IP 가 바뀌면**: `terraform apply -var ssh_cidr=새IP/32`
 
 ## 로드맵
 
 - [x] EC2 + nginx + Let's Encrypt 수동 배포
 - [x] GitHub Actions 자동 배포 (OIDC + S3 + SSM)
-- [ ] Terraform으로 EC2 · 보안 그룹 · EIP 코드화
+- [x] Terraform으로 EC2 · 보안 그룹 · EIP · IAM · S3 코드화 (import, 무중단)
 - [ ] CloudWatch 알람 · 가용성 체크 · EBS 스냅샷 정책
 - [ ] 포트폴리오에 Project 03으로 정리
