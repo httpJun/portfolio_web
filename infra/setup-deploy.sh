@@ -9,6 +9,10 @@ set -euo pipefail
 REGION="${REGION:-ap-northeast-2}"
 REPO="${REPO:-httpJun/portfolio_web}"
 BRANCH="${BRANCH:-main}"
+# GitHub OIDC 토큰의 sub 클레임. 이 계정은 이름 대신 불변 ID 형식(owner@id/repo@id)을 보냅니다.
+# 저장소 이름이 바뀌거나 같은 이름으로 다시 만들어져도 신뢰가 넘어가지 않아 더 안전합니다.
+# 실제 값은 CloudTrail 의 AssumeRoleWithWebIdentity 이벤트 userName 에서 확인할 수 있습니다.
+OIDC_SUB="${OIDC_SUB:-repo:httpJun@105117336/portfolio_web@1478960423:ref:refs/heads/${BRANCH}}"
 : "${BUCKET:?BUCKET 환경 변수가 필요합니다}"
 : "${INSTANCE_ID:?INSTANCE_ID 환경 변수가 필요합니다}"
 
@@ -85,7 +89,7 @@ else
 fi
 
 # ---------------------------------------------------------------- 4. GitHub Actions deploy role
-log "GitHub Actions 배포 역할: $GHA_ROLE (신뢰: repo:${REPO}:ref:refs/heads/${BRANCH})"
+log "GitHub Actions 배포 역할: $GHA_ROLE (신뢰: ${OIDC_SUB})"
 cat >"$TMP/gha-trust.json" <<EOF
 {
   "Version": "2012-10-17",
@@ -96,7 +100,7 @@ cat >"$TMP/gha-trust.json" <<EOF
     "Condition": {
       "StringEquals": {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:${REPO}:ref:refs/heads/${BRANCH}"
+        "token.actions.githubusercontent.com:sub": "${OIDC_SUB}"
       }
     }
   }]
