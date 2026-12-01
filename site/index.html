@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio</title>
+<meta name="description" content="Cloud Infrastructure & DevOps Engineer 포트폴리오" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0f14; --bg2: #11171f; --card: #141b24; --line: #1f2a36;
+    --text: #d7e0ea; --muted: #8394a7; --accent: #39d98a; --accent2: #4cc2ff;
+    --chip: #1a2430; --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  [data-theme="light"] {
+    --bg: #f6f8fa; --bg2: #ffffff; --card: #ffffff; --line: #e1e6ec;
+    --text: #1b2530; --muted: #5b6b7c; --accent: #0f9d58; --accent2: #0a7cc4;
+    --chip: #eef2f6; --shadow: 0 10px 30px rgba(20,40,60,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body { background: var(--bg); color: var(--text); font-family: "Noto Sans KR", sans-serif; line-height: 1.7; transition: background .3s, color .3s; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .logo { font-weight: 700; color: var(--accent); }
+  .logo span { color: var(--text); }
+  .nav ul { display: flex; gap: 22px; list-style: none; font-size: 14px; }
+  .nav ul a { color: var(--muted); transition: color .2s; }
+  .nav ul a:hover { color: var(--accent); }
+  .theme-btn { background: var(--chip); border: 1px solid var(--line); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  @media (max-width: 760px) { .nav ul { display: none; } }
+
+  .hero { min-height: 86vh; display: flex; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); padding: 4px 12px; border-radius: 999px; margin-bottom: 24px; }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .hero h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.15; margin-bottom: 12px; }
+  .whoami { font-size: 18px; color: var(--muted); margin-bottom: 20px; }
+  .whoami b { color: var(--accent2); font-weight: 600; }
+  .cursor { display: inline-block; width: 10px; height: 1.1em; background: var(--accent); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .tagline { font-size: 18px; color: var(--muted); max-width: 680px; margin-bottom: 36px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { padding: 12px 22px; border-radius: 10px; font-weight: 500; transition: transform .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--accent); color: #062014; }
+  .btn.ghost { border: 1px solid var(--line); }
+
+  section.block { padding: 90px 0; border-top: 1px solid var(--line); }
+  .sec-title { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+  .sec-h { font-size: 30px; margin-bottom: 36px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip { font-size: 12px; background: var(--chip); color: var(--muted); padding: 3px 10px; border-radius: 6px; }
+  .muted { color: var(--muted); }
+  .date { font-size: 13px; color: var(--accent2); }
+
+  .about { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .stat .num { font-size: 30px; font-weight: 700; color: var(--accent); }
+  @media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
+
+  .timeline { display: grid; gap: 18px; }
+  .tl-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .tl-head h3 { font-size: 19px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .grid.two { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+  @media (max-width: 520px) { .grid.two { grid-template-columns: 1fr; } }
+  .icon { font-size: 26px; margin-bottom: 10px; }
+  .card h3 { font-size: 17px; margin-bottom: 4px; }
+  .metric { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+
+  .terminal { margin-top: 28px; background: #0a0d11; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: #c9d6e2; }
+  .term-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #121821; font-size: 12px; color: #7d8ea0; }
+  .term-bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .term-body { padding: 18px; font-size: 13px; white-space: pre; overflow-x: auto; }
+  .p { color: #39d98a; } .k { color: #4cc2ff; } .s { color: #f5c46b; } .g { color: #7d8ea0; }
+
+  .proj { display: flex; flex-direction: column; cursor: pointer; }
+  .proj-links { margin-top: auto; display: flex; gap: 18px; }
+  .proj-num { font-size: 13px; color: var(--accent); }
+  .proj .tag { font-size: 12px; color: var(--accent2); }
+  .proj ul { margin: 12px 0 0 18px; color: var(--muted); font-size: 14.5px; }
+  .proj ul li { margin-bottom: 4px; }
+  .proj .gh { margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--accent); }
+  .proj .gh:hover { text-decoration: underline; }
+
+  .contact-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+  footer { border-top: 1px solid var(--line); padding: 36px 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s, transform .6s; }
+  .reveal.show { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo mono">&gt; <span id="logo"></span>.sh</a>
+    <ul class="mono">
+      <li><a href="#about">About</a></li>
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#certs">Certs</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="theme-btn mono" id="themeBtn">☀ Light</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="badge mono" id="badge"></div>
+      <h1 id="name"></h1>
+      <p class="whoami mono">$ whoami — <b id="role"></b> <span class="cursor"></span></p>
+      <p class="tagline" id="tagline"></p>
+      <div class="btns">
+        <a class="btn primary" href="#projects">프로젝트 보기</a>
+        <a class="btn ghost" href="#contact">연락하기</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <p class="sec-title mono">// 소개</p>
+    <h2 class="sec-h">About Me</h2>
+    <div class="about">
+      <div class="card reveal"><p id="bio" style="white-space:pre-line"></p></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <section class="block" id="highlights">
+    <p class="sec-title mono">// 주요 성과</p>
+    <h2 class="sec-h">Operations Highlights</h2>
+    <div class="grid" id="hlList"></div>
+  </section>
+
+  <section class="block" id="skills">
+    <p class="sec-title mono">// 기술 스택</p>
+    <h2 class="sec-h">Skills</h2>
+    <div class="grid" id="skillList"></div>
+    <div class="terminal mono reveal">
+      <div class="term-bar"><i style="background:#ff5f56"></i><i style="background:#ffbd2e"></i><i style="background:#27c93f"></i>&nbsp; kubectl</div>
+      <div class="term-body" id="termBody"></div>
+    </div>
+  </section>
+
+  <section class="block" id="projects">
+    <p class="sec-title mono">// 프로젝트</p>
+    <h2 class="sec-h">Projects</h2>
+    <div class="grid two" id="projList"></div>
+  </section>
+
+  <section class="block" id="education">
+    <p class="sec-title mono">// 학력</p>
+    <h2 class="sec-h">Education</h2>
+    <div class="timeline" id="eduList"></div>
+  </section>
+
+  <section class="block" id="certs">
+    <p class="sec-title mono">// 자격증 · 어학</p>
+    <h2 class="sec-h">Certifications</h2>
+    <div class="grid" id="etcList"></div>
+  </section>
+
+  <section class="block" id="contact">
+    <p class="sec-title mono">// 연락처</p>
+    <h2 class="sec-h">Contact</h2>
+    <p class="muted">Cloud Infrastructure · DevOps 포지션 관련 제안은 언제든 환영합니다.</p>
+    <div class="contact-wrap" id="contactList"></div>
+  </section>
+</main>
+
+<footer class="mono" id="footer"></footer>
+
+<script>
+/* =========================================================
+   ✏️ 내용 수정은 이 DATA 부분만 고치면 됩니다
+   ========================================================= */
+const DATA = {
+  handle: "httpJun",
+  name: "한준희",
+  role: "Cloud Infrastructure & DevOps Engineer",
+  badge: "Open to Cloud · DevOps roles",
+  tagline: "Terraform으로 인프라를 코드화하고, GitHub Actions와 Argo CD로 배포를 자동화하며, Kubernetes 운영 중 발생한 장애를 직접 재현하고 복구해 본 클라우드 엔지니어 지망생입니다.",
+  bio:
+    "삼육대학교 인공지능공학전공 4학년으로, 클라우드 인프라와 Kubernetes 운영에 집중하고 있습니다.\n\n" +
+    "AWS 위에 Terraform으로 VPC·EKS·ECR·IAM을 구성하고, OIDC 기반 CI/CD와 GitOps 배포 파이프라인을 직접 설계했습니다. " +
+    "HPA·Cluster Autoscaler 스케일링, Prometheus/Grafana 모니터링, 자동 롤백, DB 백업·복구까지 운영 시나리오를 실험하고 수치로 기록합니다.\n\n" +
+    "CKA와 AWS SAA를 포함한 자격증 5개를 취득했으며, \"배포가 되는 것\"을 넘어 \"안전하게 운영되는 것\"을 목표로 공부하고 있습니다.",
+  stats: [
+    { num: "CKA", label: "Kubernetes Administrator" },
+    { num: "AWS", label: "Solutions Architect – Associate" },
+    { num: "4.01", label: "GPA / 4.5" },
+    { num: "5", label: "Certifications" },
+  ],
+  highlights: [
+    { metric: "11.2s", title: "GitOps 자동 롤백", desc: "잘못된 readiness probe 배포를 ProgressDeadlineExceeded로 감지 → git revert → Argo CD 동기화로 복구. HTTP 체크 80/80 성공." },
+    { metric: "3.63GB → 0.97GiB", title: "DiskPressure 트러블슈팅", desc: "20GiB 노드에서 발생한 DiskPressure 원인을 CUDA 패키지로 파악. 이전 digest로 롤백 후 CPU-only PyTorch로 이미지 경량화." },
+    { metric: "1 → 2 → 1", title: "오토스케일링 검증", desc: "CPU 부하로 HPA 파드 확장·축소, Pending 파드 발생 시 Cluster Autoscaler 노드 확장·축소를 EKS에서 확인." },
+    { metric: "0 Keys", title: "장기 Access Key 제거", desc: "GitHub Actions ↔ AWS를 OIDC Role로 인증. PR에는 AWS 권한을 주지 않고 main에서만 ECR 푸시." },
+    { metric: "10,000 rows", title: "PostgreSQL 백업·복구", desc: "리뷰 1만 건 합성 데이터 복구 후 행 수·체크섬 일치 검증." },
+    { metric: "Firing → Inactive", title: "모니터링·알림", desc: "kube-prometheus-stack으로 Pod/Node 메트릭 수집, PrometheusRule CPU 알림 동작 확인." },
+  ],
+  skills: [
+    { icon: "☁️", title: "AWS", desc: "VPC 설계, EKS 클러스터 운영, 이미지 레지스트리, 권한 관리", tags: ["EKS", "ECR", "VPC", "ALB", "IAM", "OIDC"] },
+    { icon: "🏗️", title: "IaC", desc: "AWS 리소스를 코드로 생성·변경·삭제", tags: ["Terraform"] },
+    { icon: "☸️", title: "Kubernetes", desc: "워크로드 배포, 오토스케일링, 멀티테넌시", tags: ["HPA", "Cluster Autoscaler", "RBAC", "ResourceQuota", "k3d", "Rancher"] },
+    { icon: "🔁", title: "CI/CD · GitOps", desc: "품질 게이트 → 이미지 빌드 → digest 기반 GitOps 배포", tags: ["GitHub Actions", "Argo CD", "Trivy", "pytest", "Ruff"] },
+    { icon: "📊", title: "Observability", desc: "메트릭 수집, 대시보드, 알림 규칙", tags: ["Prometheus", "Grafana", "kube-prometheus-stack"] },
+    { icon: "🐳", title: "Container", desc: "멀티 컨테이너 구성과 이미지 최적화", tags: ["Docker", "Docker Compose"] },
+    { icon: "🐧", title: "Linux", desc: "서버 운영과 셸 기반 자동화", tags: ["Ubuntu", "Bash", "리눅스마스터 2급"] },
+    { icon: "🐍", title: "Backend · Data", desc: "API 서버와 DB 마이그레이션", tags: ["Python", "FastAPI", "PostgreSQL", "Alembic"] },
+    { icon: "🤖", title: "AI", desc: "LLM 기반 텍스트 분석과 임베딩 클러스터링", tags: ["LLM", "sentence-transformers", "HDBSCAN"] },
+  ],
+  projects: [
+    {
+      title: "Movie Review DevOps — AWS EKS · GitOps 운영 프로젝트",
+      date: "2026.10",
+      type: "개인 프로젝트",
+      desc: "캡스톤 서비스를 AWS EKS에 배포하고, CI/CD·GitOps·모니터링·장애 복구까지 운영 전 과정을 구축하고 검증한 DevOps 프로젝트입니다.",
+      points: [
+        "Terraform으로 VPC·EKS·ECR·IAM 구성 (EKS API 접근은 관리자 IP로 제한)",
+        "GitHub Actions 품질 게이트(Ruff·pytest·Trivy) → OIDC로 ECR 푸시 → digest PR → Argo CD 동기화",
+        "HPA·Cluster Autoscaler, Prometheus/Grafana 알림, 자동 롤백, DB 백업·복구 실험",
+        "DiskPressure 장애 원인 분석 후 이미지 경량화로 해결",
+      ],
+      tags: ["AWS EKS", "Terraform", "GitHub Actions", "Argo CD", "Prometheus", "Docker"],
+      link: "https://github.com/httpJun/movie-review-devops",
+      detail: "project1.html",
+    },
+    {
+      title: "LLM 기반 영화 리뷰 의견 구조화 시스템",
+      date: "2026.03 – 2026.06",
+      type: "전공 캡스톤 · 4인 팀 · 임베딩/클러스터링 담당",
+      desc: "대량의 영화 리뷰에서 LLM으로 핵심 문구와 감성을 추출하고, 임베딩·클러스터링으로 비슷한 의견을 묶어 영화별 요약을 제공하는 배치 파이프라인입니다.",
+      points: [
+        "[담당] 다국어 sentence-transformers 임베딩 + HDBSCAN 클러스터링 모듈 구현 — Silhouette Score 0.45 (목표 0.3)",
+        "[담당] 키워드 기반 토픽 추론 후 (토픽 × 감성) 단위 의견 그룹 생성, POST /cluster/run API 제공",
+        "Job 기반 배치 파이프라인: 수집 → LLM 핵심 문구 추출 → 클러스터링 → 결과 생성",
+      ],
+      tags: ["Python", "sentence-transformers", "HDBSCAN", "FastAPI", "PostgreSQL", "LLM"],
+      link: "https://github.com/JustJaebbang/capstone",
+      detail: "project2.html",
+    },
+  ],
+  education: [
+    { title: "삼육대학교 · 인공지능융합학부 인공지능공학전공", date: "2027.02 졸업예정", desc: "전체 학점 4.01 / 4.5 · 전공 학점 4.0 / 4.5", tags: [] },
+  ],
+  etc: [
+    { icon: "☸️", title: "Certified Kubernetes Administrator (CKA)", date: "2026.09", desc: "CNCF · The Linux Foundation" },
+    { icon: "☁️", title: "AWS Certified Solutions Architect – Associate", date: "2026.05", desc: "Amazon Web Services" },
+    { icon: "💻", title: "정보처리기사", date: "2026.09", desc: "한국산업인력공단" },
+    { icon: "🐧", title: "리눅스마스터 2급", date: "2026.01", desc: "한국정보통신진흥협회 (KAIT)" },
+    { icon: "📊", title: "컴퓨터활용능력 2급", date: "2026.05", desc: "대한상공회의소" },
+    { icon: "🗣️", title: "TOEIC 630", date: "어학", desc: "ETS" },
+  ],
+  contacts: [
+    { icon: "✉️", label: "Email", value: "corkdwnsgml@naver.com", href: "mailto:corkdwnsgml@naver.com" },
+    { icon: "🐙", label: "GitHub", value: "github.com/httpJun", href: "https://github.com/httpJun" },
+  ],
+};
+/* ========================================================= */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const chips = (t) => (t && t.length ? `<div class="chips">${t.map((x) => `<span class="chip mono">${esc(x)}</span>`).join("")}</div>` : "");
+
+document.title = `${DATA.name} | Cloud · DevOps Portfolio`;
+$("logo").textContent = DATA.handle;
+$("badge").textContent = DATA.badge;
+$("name").textContent = DATA.name;
+$("role").textContent = DATA.role;
+$("tagline").textContent = DATA.tagline;
+$("bio").textContent = DATA.bio;
+$("stats").innerHTML = DATA.stats.map((s) => `<div class="card stat reveal"><div class="num mono">${esc(s.num)}</div><div class="muted">${esc(s.label)}</div></div>`).join("");
+
+$("hlList").innerHTML = DATA.highlights.map((h) => `<div class="card reveal"><div class="metric mono">${esc(h.metric)}</div><h3>${esc(h.title)}</h3><p class="muted">${esc(h.desc)}</p></div>`).join("");
+
+$("eduList").innerHTML = DATA.education.map((e) => `<div class="card reveal"><div class="tl-head"><h3>${esc(e.title)}</h3><span class="date mono">${esc(e.date)}</span></div><p class="muted">${esc(e.desc)}</p>${chips(e.tags)}</div>`).join("");
+
+$("skillList").innerHTML = DATA.skills.map((s) => `<div class="card reveal"><div class="icon">${s.icon}</div><h3>${esc(s.title)}</h3><p class="muted">${esc(s.desc)}</p>${chips(s.tags)}</div>`).join("");
+
+// kubectl 스타일 터미널
+const pad = (s, n) => s + " ".repeat(Math.max(1, n - s.length));
+const rows = DATA.skills.map((s) => `${pad(s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), 18)}<span class="p">Running</span>   ${esc(s.tags.slice(0, 3).join(", "))}`);
+$("termBody").innerHTML =
+  `<span class="p">${esc(DATA.handle)}@devops:~$</span> kubectl get skills -n ${esc(DATA.handle.toLowerCase())}\n` +
+  `<span class="g">${pad("NAME", 18)}STATUS    TOOLS</span>\n` + rows.join("\n") +
+  `\n\n<span class="p">${esc(DATA.handle)}@devops:~$</span> kubectl get certs\n` +
+  `<span class="g">${pad("NAME", 18)}READY</span>\n${pad("cka", 18)}<span class="p">True</span>\n${pad("aws-saa", 18)}<span class="p">True</span>\n` +
+  `\n<span class="p">${esc(DATA.handle)}@devops:~$</span> <span class="cursor"></span>`;
+
+$("projList").innerHTML = DATA.projects.map((p, i) => `
+  <div class="card proj reveal" onclick="location.href='${esc(p.detail)}'">
+    <div class="proj-num mono">${String(i + 1).padStart(2, "0")}</div>
+    <h3>${esc(p.title)}</h3>
+    <div><span class="date mono">${esc(p.date)}</span> <span class="tag">· ${esc(p.type)}</span></div>
+    <p class="muted" style="margin-top:8px">${esc(p.desc)}</p>
+    <ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${chips(p.tags)}
+    <div class="proj-links mono"><a class="gh" href="${esc(p.detail)}">자세히 보기 →</a><a class="gh" href="${esc(p.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ↗</a></div>
+  </div>`).join("");
+
+$("etcList").innerHTML = DATA.etc.map((e) => `<div class="card reveal"><div class="icon">${e.icon}</div><h3>${esc(e.title)}</h3><span class="date mono">${esc(e.date)}</span><p class="muted">${esc(e.desc)}</p></div>`).join("");
+
+$("contactList").innerHTML = DATA.contacts.map((c) => `<a class="card reveal" href="${esc(c.href)}" target="_blank" rel="noopener"><div class="icon">${c.icon}</div><h3>${esc(c.label)}</h3><p class="muted mono">${esc(c.value)}</p></a>`).join("");
+
+$("footer").innerHTML = `Designed &amp; Built by ${esc(DATA.name)} · © ${new Date().getFullYear()}<br>${esc(DATA.role)}`;
+
+const btn = $("themeBtn");
+const setTheme = (t) => { document.documentElement.dataset.theme = t; btn.textContent = t === "dark" ? "☀ Light" : "☾ Dark"; localStorage.setItem("theme", t); };
+setTheme(localStorage.getItem("theme") || "dark");
+btn.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("show"), io.unobserve(e.target))), { threshold: 0.1 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

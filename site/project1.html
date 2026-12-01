@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Movie Review DevOps | 한준희</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="project.css" />
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+<header>
+  <div class="wrap nav mono">
+    <a class="back" href="index.html#projects">← 돌아가기</a>
+    <span class="crumb">&gt; project_01</span>
+    <button class="theme-btn" id="themeBtn">☀ Light</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <p class="eyebrow mono">// Project 01</p>
+    <h1>Movie Review DevOps<br />AWS EKS · GitOps 운영 프로젝트</h1>
+    <div class="chips mono">
+      <span class="chip">Terraform</span><span class="chip">AWS EKS</span><span class="chip">ECR</span><span class="chip">ALB</span><span class="chip">IAM · OIDC</span>
+      <span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Argo CD</span><span class="chip">Trivy</span>
+      <span class="chip">HPA</span><span class="chip">Cluster Autoscaler</span><span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">k3d</span>
+    </div>
+    <dl class="meta">
+      <div><dt>기간</dt><dd>2026.10</dd></div>
+      <div><dt>유형</dt><dd>개인 프로젝트</dd></div>
+      <div><dt>역할</dt><dd>인프라 · CI/CD · 운영 전체</dd></div>
+      <div><dt>저장소</dt><dd><a href="https://github.com/httpJun/movie-review-devops" target="_blank" rel="noopener">httpJun/movie-review-devops ↗</a></dd></div>
+    </dl>
+  </div>
+
+  <section>
+    <h2><span class="n">01</span>프로젝트 개요</h2>
+    <p>전공 캡스톤에서 팀으로 개발한 <b class="hl">영화 리뷰 분석 서비스</b>(FastAPI · Next.js · PostgreSQL)를 대상으로, AWS 인프라 구축부터 CI/CD, GitOps 배포, Kubernetes 운영, 장애 복구 실험까지 <b class="hl">혼자 설계하고 검증</b>한 DevOps 프로젝트입니다.</p>
+    <p>"배포가 된다"에서 멈추지 않고, 스케일링·모니터링·롤백·백업 복구 같은 운영 시나리오를 직접 일으키고 <b class="hl">측정값과 한계를 함께 기록</b>하는 것을 원칙으로 삼았습니다.</p>
+    <div class="callout">실습 비용 관리를 위해 AWS 리소스는 검증 후 삭제했으며(2026-10-10 정리 확인), 상시 데모 대신 설정 파일·측정 기록·캡처를 저장소에 남겼습니다.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>프로젝트 배경</h2>
+    <h3>캡스톤은 "로컬에서만" 동작했다</h3>
+    <p>캡스톤 서비스는 기능 구현에 집중해 클라우드에 배포되지 않았습니다. 실제 운영 환경이라면 필요한 인프라 코드화, 안전한 배포 파이프라인, 장애 대응 절차가 모두 비어 있었습니다.</p>
+    <h3>클라우드 · DevOps 역량을 "증거"로 남기고 싶었다</h3>
+    <p>CKA와 AWS SAA로 쌓은 지식을 실제 서비스 위에서 검증하고, 각 기능이 정말 동작하는지 <b class="hl">재현 가능한 실험과 수치</b>로 확인하고자 했습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>프로젝트 목표</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">🏗️</div><h4>인프라 코드화</h4><p class="muted">Terraform으로 VPC·서브넷·ECR·EKS·IAM을 구성하고, EKS API 접근은 관리자 IP로 제한</p></div>
+      <div class="card"><div class="ico">🔁</div><h4>안전한 배포</h4><p class="muted">품질 게이트 → OIDC 인증 ECR 푸시 → digest 기반 GitOps 배포</p></div>
+      <div class="card"><div class="ico">📈</div><h4>운영 자동화</h4><p class="muted">HPA·Cluster Autoscaler, Prometheus/Grafana, 장애 진단·복구</p></div>
+      <div class="card"><div class="ico">🧩</div><h4>플랫폼 실습</h4><p class="muted">Rancher·cert-manager, 팀별 Namespace·Quota·RBAC 자동화</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>아키텍처</h2>
+    <h3>요청 흐름</h3>
+    <div class="flow mono"><span>Browser</span><i>→</i><span class="on">ALB</span><i>→</i><span>Next.js (API 프록시)</span><i>→</i><span>FastAPI</span><i>→</i><span>PostgreSQL</span></div>
+    <h3>인프라 구성</h3>
+    <div class="tbl"><table>
+      <tr><th>구분</th><th>구성</th></tr>
+      <tr><td>Region / VPC</td><td>ap-northeast-2 (서울), VPC 10.0.0.0/16, 2 AZ × (public + private) 서브넷</td></tr>
+      <tr><td>EKS</td><td>EKS 1.35, 컨트롤 플레인 ENI는 private 서브넷, API는 private + 관리자 IP /32만 허용</td></tr>
+      <tr><td>Node Group</td><td>t3.large ON_DEMAND, 루트 디스크 20GiB (Autoscaler 실험 시 min 1 / max 2)</td></tr>
+      <tr><td>비용 절감</td><td>NAT Gateway 미사용, 실습 후 리소스 삭제 및 정리 스크립트로 확인</td></tr>
+      <tr><td>Registry</td><td>ECR, 커밋 SHA 태그 (latest 미사용), 배포는 image digest 고정</td></tr>
+      <tr><td>권한</td><td>GitHub Actions → OIDC Role (main 브랜치로 신뢰 범위 제한), 장기 Access Key 없음</td></tr>
+    </table></div>
+    <pre><span class="lbl">infra/terraform 구성 요약</span><code><span class="k">module</span> <span class="s">"vpc"</span>  <span class="c"># 10.0.0.0/16, 2 AZ, NAT Gateway 없음</span>
+<span class="k">module</span> <span class="s">"eks"</span>  <span class="c"># EKS 1.35, endpoint: private + admin /32</span>
+<span class="k">resource</span> <span class="s">"aws_eks_node_group"</span> <span class="s">"movie-review-nodes"</span>  <span class="c"># t3.large, 20GiB</span>
+<span class="k">resource</span> <span class="s">"aws_ecr_repository"</span>  <span class="c"># backend / frontend</span>
+<span class="k">resource</span> <span class="s">"aws_iam_role"</span> <span class="s">"github_actions"</span>  <span class="c"># OIDC trust: repo:httpJun/movie-review-devops:ref:refs/heads/main</span></code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>CI/CD · GitOps 파이프라인</h2>
+    <div class="steps">
+      <div class="card step"><h4>품질 게이트 (PR · main push)</h4><p class="muted">Ruff · pytest, Trivy 시크릿 스캔, 프론트/백엔드 컨테이너 빌드 + 취약점 스캔, 이미지 스모크 테스트. PR에는 AWS 권한과 쓰기 권한을 주지 않습니다.</p></div>
+      <div class="card step"><h4>Quality gate 단일 판정</h4><p class="muted">모든 검사가 성공해야 통과. 실패·취소·스킵은 모두 실패로 간주합니다. 수정 가능한 HIGH/CRITICAL 취약점은 차단합니다.</p></div>
+      <div class="card step"><h4>OIDC 인증 → ECR 푸시</h4><p class="muted">검증을 통과한 이미지를 <b>다시 빌드하지 않고</b> 그대로 ECR에 푸시. 태그는 커밋 SHA.</p></div>
+      <div class="card step"><h4>digest 업데이트 PR 자동 생성</h4><p class="muted">GitOps Deployment 파일의 image digest만 바꾸는 PR을 봇이 생성. main 직접 push는 제거했습니다.</p></div>
+      <div class="card step"><h4>사람이 머지 → Argo CD 동기화</h4><p class="muted">"이미지 게시 = 클러스터 배포 승인"이 아니도록 분리. Argo CD(auto-sync, selfHeal)가 EKS에 반영합니다.</p></div>
+    </div>
+    <pre><span class="lbl">.github/workflows/ci.yml (요약)</span><code><span class="k">permissions</span>:
+  id-token: write      <span class="c"># OIDC (main 에서만)</span>
+<span class="k">jobs</span>:
+  python-checks:   <span class="c"># ruff, pytest</span>
+  secret-scan:     <span class="c"># trivy fs --scanners secret</span>
+  build-and-scan:  <span class="c"># docker build → trivy image → smoke test</span>
+  quality-gate:    <span class="c"># needs: [위 3개] — 모두 success 여야 통과</span>
+  push-ecr:        <span class="c"># if: main — aws-actions/configure-aws-credentials (role-to-assume)</span>
+  gitops-pr:       <span class="c"># k8s/gitops/movie-app 의 image digest 만 변경하는 PR 생성</span></code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span>운영 실험 및 결과</h2>
+    <p class="muted">모든 실험은 방법·환경·측정값·한계를 함께 문서화했습니다. (저장소 docs/ 참고)</p>
+    <div class="tbl"><table>
+      <tr><th>실험</th><th>환경 · 방법</th><th>결과</th><th>날짜</th></tr>
+      <tr><td>HPA (EKS)</td><td>backend HPA min 1 / max 2, CPU 50%, 인위적 CPU 부하</td><td class="num">1 → 2 → 1</td><td>10.01</td></tr>
+      <tr><td>CPU 알림</td><td>PrometheusRule: 2분 평균 CPU &gt; 0.2 core, 240초 부하</td><td class="num">Pending → Firing → Inactive</td><td>10.04</td></tr>
+      <tr><td>Cluster Autoscaler</td><td>EKS, 1 CPU 요청 파드 2개로 Pending 유도 → 축소</td><td class="num">노드 1 → 2 → 1<br />확장 약 1분 10초</td><td>10.10</td></tr>
+      <tr><td>노드 장애 (로컬)</td><td>k3d 워커 1대 강제 중지, 1초 간격 HTTP 요청</td><td class="num">613건 중 12건 실패<br />대체 파드 응답 5분 46초</td><td>10.10</td></tr>
+      <tr><td>DB 백업·복구</td><td>pg_dump -Fc → 새 DB에 pg_restore, 영화 100 / 리뷰 10,000건</td><td class="num">행 수·MD5 일치<br />복구 0.153초</td><td>10.19</td></tr>
+      <tr><td>HPA 성능 (로컬)</td><td>k6 30 RPS · 120초, 파드 1개 vs 2개 고정</td><td class="num">p95 3.71s → 8.07ms</td><td>10.19</td></tr>
+      <tr><td>GitOps 자동 롤백</td><td>잘못된 readinessProbe 배포 → 감지 스크립트가 git revert → Argo CD 동기화</td><td class="num">감지 후 11.169초 복구<br />HTTP 80/80 성공</td><td>10.20</td></tr>
+    </table></div>
+    <div class="callout warn">측정값은 단일 실행 기준이며, 노드 장애의 5분 46초는 다운타임이 아니라 "대체 파드가 첫 응답할 때까지의 시간"입니다. 롤백 판단은 Argo CD가 아니라 직접 작성한 Python 스크립트가 수행했습니다.</div>
+    <pre><span class="lbl">GitOps 롤백 실험 흐름</span><code><span class="g">$</span> git push   <span class="c"># readinessProbe 경로를 존재하지 않는 path 로 변경</span>
+<span class="c"># Deployment → ProgressDeadlineExceeded (progressDeadlineSeconds: 60)</span>
+<span class="g">$</span> python scripts/verify-gitops-rollback.py
+  <span class="k">[detect]</span>  rollout failed after <span class="s">69.576s</span>
+  <span class="k">[revert]</span>  git revert HEAD &amp;&amp; git push
+  <span class="k">[argocd]</span>  Synced / Healthy, 1/1 Running
+  <span class="k">[result]</span>  restore <span class="s">11.169s</span>, http ok <span class="s">80/80</span>, mismatch <span class="s">0</span></code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">07</span>트러블슈팅 — EKS DiskPressure로 배포 중단</h2>
+    <pre><span class="lbl">kubectl rollout status deploy/backend</span><code>Waiting for deployment <span class="s">"backend"</span> rollout to finish: 1 old replicas are pending termination...
+<span class="r">error: timed out waiting for the condition</span></code></pre>
+    <dl class="ts">
+      <dt class="bad">증상</dt><dd>프론트엔드는 정상 배포됐지만 backend 새 파드가 ContainerStatusUnknown으로 반복 실패. Argo CD는 Synced 상태인데 Progressing에서 멈춤. 노드 상태 DiskPressure=True.</dd>
+      <dt>분석</dt><dd>kubelet 기준 노드 디스크 19.93GiB 중 12.71GiB 사용, 이미지 파일시스템 9.45GiB. ECR의 backend 이미지가 약 3.63GB로 비정상적으로 컸고, uv.lock에 CPU 전용 노드에는 필요 없는 CUDA/NVIDIA/Triton 패키지가 포함되어 있었음.</dd>
+      <dt>조치 1</dt><dd>GitOps로 이전 image digest로 즉시 롤백해 서비스 안정화.</dd>
+      <dt>조치 2</dt><dd>pytorch-cpu 인덱스로 CPU 전용 torch 사용, uv.lock 재생성, <code>uv sync --frozen --no-dev --no-cache</code>, apt 캐시 정리.</dd>
+      <dt>결과</dt><dd>로컬 이미지 약 0.97GiB, CUDA 패키지 0개 확인. EKS에서 backend·frontend 롤아웃 성공, DiskPressure=False, Argo CD Healthy.</dd>
+    </dl>
+    <pre><span class="lbl">pyproject.toml</span><code>[tool.uv.sources]
+torch = [{ index = <span class="s">"pytorch-cpu"</span> }]
+
+[[tool.uv.index]]
+name = <span class="s">"pytorch-cpu"</span>
+url = <span class="s">"https://download.pytorch.org/whl/cpu"</span>
+explicit = <span class="k">true</span></code></pre>
+    <h3>배운 점</h3>
+    <ul class="list">
+      <li><b>Synced ≠ 정상 동작</b> — revision, image digest, rollout, 실제 API 응답까지 확인해야 함</li>
+      <li>배포 대상 플랫폼 기준으로 불필요한 의존성(GPU 패키지)과 이미지 크기를 점검</li>
+      <li>이전 digest를 보존해 두었기 때문에 GitOps 롤백이 즉시 가능했음</li>
+      <li>사후 kubectl 출력만으로는 일시적 자원 부족을 설명하기 어려움 → 디스크 추이 모니터링·알림 필요</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">08</span>한계 및 향후 계획</h2>
+    <div class="grid">
+      <div class="card"><h4>고가용성</h4><p class="muted">앱 멀티 AZ HA, EKS 환경의 노드 장애 복구·무중단 배포는 아직 검증하지 못함</p></div>
+      <div class="card"><h4>데이터 영속성</h4><p class="muted">EKS의 PostgreSQL·모니터링 데이터가 임시 저장소 → PVC, 정기 백업, PITR 적용 예정</p></div>
+      <div class="card"><h4>알림</h4><p class="muted">Alertmanager·외부 알림(Slack 등) 미검증 → 디스크 사용량 알림과 함께 추가 예정</p></div>
+      <div class="card"><h4>부하 테스트</h4><p class="muted">HPA + Cluster Autoscaler를 하나의 부하 테스트로 함께 검증하는 시나리오 필요</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">09</span>성과 요약</h2>
+    <ul class="list">
+      <li>Terraform으로 AWS EKS 인프라를 코드화하고, 장기 Access Key 없이 <b class="hl">OIDC 기반 CI/CD</b> 구축</li>
+      <li>품질 게이트 → digest PR → 사람 승인 → Argo CD로 이어지는 <b class="hl">안전한 GitOps 배포 흐름</b> 설계</li>
+      <li>HPA·Cluster Autoscaler·CPU 알림·DB 복구·자동 롤백 등 <b class="hl">7가지 운영 실험</b>을 수치로 검증</li>
+      <li>DiskPressure 장애를 <b class="hl">롤백 → 원인 분석 → 이미지 경량화(3.63GB → 0.97GiB)</b>로 해결</li>
+      <li>측정 조건과 한계를 함께 기록해 결과를 과장하지 않는 문서화</li>
+    </ul>
+  </section>
+
+  <nav class="pager mono">
+    <a href="index.html#projects">← 포트폴리오로</a>
+    <a href="project2.html">다음 프로젝트: LLM 리뷰 의견 구조화 →</a>
+  </nav>
+</main>
+
+<footer class="mono">한준희 · Cloud Infrastructure &amp; DevOps Engineer</footer>
+<script>
+const b = document.getElementById("themeBtn");
+const sync = () => (b.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Light" : "☾ Dark");
+sync();
+b.onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); sync(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LLM 리뷰 의견 구조화 | 한준희</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="project.css" />
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+<header>
+  <div class="wrap nav mono">
+    <a class="back" href="index.html#projects">← 돌아가기</a>
+    <span class="crumb">&gt; project_02</span>
+    <button class="theme-btn" id="themeBtn">☀ Light</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <p class="eyebrow mono">// Project 02</p>
+    <h1>LLM 기반 영화 리뷰<br />의견 구조화 시스템</h1>
+    <div class="chips mono">
+      <span class="chip">Python</span><span class="chip">sentence-transformers</span><span class="chip">HDBSCAN</span><span class="chip">FastAPI</span>
+      <span class="chip">Pydantic</span><span class="chip">PostgreSQL</span><span class="chip">SQLAlchemy</span><span class="chip">Alembic</span><span class="chip">LLM</span><span class="chip">Next.js</span>
+    </div>
+    <dl class="meta">
+      <div><dt>기간</dt><dd>2026.03 – 2026.06</dd></div>
+      <div><dt>유형</dt><dd>전공 캡스톤 (인공지능종합설계) · 4인 팀</dd></div>
+      <div><dt>역할</dt><dd>리뷰 임베딩 · 클러스터링 모듈</dd></div>
+      <div><dt>저장소</dt><dd><a href="https://github.com/JustJaebbang/capstone" target="_blank" rel="noopener">JustJaebbang/capstone ↗</a></dd></div>
+    </dl>
+  </div>
+
+  <section>
+    <h2><span class="n">01</span>프로젝트 개요</h2>
+    <p>수많은 영화 리뷰를 LLM으로 분석해 <b class="hl">핵심 문구와 감성</b>을 뽑고, 의미가 비슷한 문구끼리 묶어 영화별로 <b class="hl">"사람들이 실제로 많이 말하는 의견"</b>을 요약해 보여주는 배치 분석 시스템입니다.</p>
+    <p>4인 팀에서 저는 4개 모듈 중 <b class="hl">임베딩·클러스터링 모듈</b>을 맡아, LLM이 추출한 문구를 벡터로 바꾸고 밀도 기반 군집화로 의견 그룹을 만드는 부분을 구현했습니다.</p>
+    <div class="callout">이 서비스는 이후 개인 프로젝트 <a href="project1.html" style="color:var(--accent2)">Movie Review DevOps</a>에서 AWS EKS에 배포하고 운영 실험을 진행한 대상 애플리케이션이기도 합니다.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>프로젝트 배경</h2>
+    <h3>리뷰는 많은데, 읽을 수가 없다</h3>
+    <p>인기 영화에는 수천 개의 리뷰가 쌓이지만 사용자는 몇 개만 읽고 판단합니다. 별점 평균이나 긍정/부정 비율만으로는 <b>"무엇이 좋고 무엇이 아쉬운지"</b>를 알 수 없습니다.</p>
+    <h3>단순 감성 분석이 아닌 "의견 구조화"</h3>
+    <p>지도 앱의 리뷰 요약처럼 "연기가 좋아요", "스토리가 지루해요" 같은 의견 단위로 묶고, 각 의견이 얼마나 많은 리뷰에서 언급됐는지 보여주는 것을 목표로 했습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>전체 아키텍처와 팀 구성</h2>
+    <div class="flow mono"><span>리뷰 수집</span><i>→</i><span>Pipeline / API</span><i>→</i><span>LLM 문구·감성 추출</span><i>→</i><span class="on">임베딩 · 클러스터링</span><i>→</i><span>최종 결과 생성</span><i>→</i><span>Frontend</span></div>
+    <div class="tbl"><table>
+      <tr><th>역할</th><th>담당 범위</th></tr>
+      <tr><td>A · Frontend</td><td>요청·상태·결과 화면 (Next.js, TypeScript)</td></tr>
+      <tr><td>B · Pipeline</td><td>영화 등록, Job 기반 배치 관리, 모듈 연동, 결과 API (FastAPI, PostgreSQL)</td></tr>
+      <tr><td>C · LLM</td><td>리뷰별 핵심 문구와 긍정/부정 감성 추출</td></tr>
+      <tr><td><b class="hl">D · Clustering (본인)</b></td><td><b>문구 임베딩, HDBSCAN 군집화, 토픽 추론, 의견 그룹 생성</b></td></tr>
+    </table></div>
+    <p class="muted">모듈 간에는 JSON 계약(Pydantic 스키마)으로 통신하고, 배치 Job은 queued → collecting_reviews → llm_processing → <b>clustering</b> → saving_results → completed 순으로 진행됩니다. 하루 단위로 신규 리뷰만 처리해 LLM 비용을 줄이도록 설계했습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>클러스터링 파이프라인 (담당)</h2>
+    <div class="steps">
+      <div class="card step">
+        <h4>문구 임베딩</h4>
+        <p class="muted">한국어 리뷰 문구를 다루기 위해 다국어 문장 임베딩 모델을 사용하고, 벡터를 L2 정규화해 거리 계산을 안정화했습니다. 모델은 처음 호출될 때 한 번만 로드합니다.</p>
+        <pre><span class="lbl">clustering_service_hdbscan.py</span><code>model = SentenceTransformer(<span class="s">"sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"</span>)
+embeddings = model.encode(
+    texts, convert_to_numpy=<span class="k">True</span>, normalize_embeddings=<span class="k">True</span>
+)</code></pre>
+      </div>
+      <div class="card step">
+        <h4>HDBSCAN 밀도 기반 군집화</h4>
+        <p class="muted">영화마다 의견 개수가 다르기 때문에 군집 수를 미리 정해야 하는 K-Means 대신, <b>군집 수를 자동으로 결정</b>하는 HDBSCAN을 기본값으로 선택했습니다. 리뷰 수가 적은 영화도 고려해 최소 군집 크기를 작게 잡았습니다.</p>
+        <pre><span class="lbl">clustering_service_hdbscan.py</span><code>clusterer = hdbscan.HDBSCAN(
+    min_cluster_size=<span class="s">2</span>, min_samples=<span class="s">1</span>,
+    metric=<span class="s">"euclidean"</span>, cluster_selection_method=<span class="s">"eom"</span>,
+)
+labels = clusterer.fit_predict(embeddings)   <span class="c"># -1 = noise</span></code></pre>
+      </div>
+      <div class="card step">
+        <h4>토픽 추론</h4>
+        <p class="muted">각 군집에 연기·캐릭터·스토리·연출·영상미·음향·속도감·재미·몰입감·감정·메시지 등 <b>11개 관점</b>의 키워드 사전을 매칭해 가장 점수가 높은 토픽을 붙이고, 매칭이 없으면 "기타"로 분류합니다.</p>
+      </div>
+      <div class="card step">
+        <h4>(토픽 × 감성) 의견 그룹 생성</h4>
+        <p class="muted">같은 "연기" 토픽이라도 칭찬과 비판은 다른 의견이므로 LLM이 붙인 감성으로 한 번 더 나눕니다. 노이즈로 분류된 문구도 버리지 않고 토픽을 추론해 그룹에 다시 넣어 <b>소수 의견이 사라지지 않도록</b> 했습니다.</p>
+      </div>
+      <div class="card step">
+        <h4>정렬 · ID 부여</h4>
+        <p class="muted">언급 수(count) → 언급 리뷰 수(review_count) 순으로 정렬해 상위 의견이 앞에 오도록 하고, <code>cl_001</code>부터 ID를 부여합니다. 중복 문구는 순서를 유지한 채 제거합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>API · 데이터 계약</h2>
+    <p>클러스터링 모듈은 FastAPI 라우터로 노출되며, 쿼리 파라미터로 알고리즘을 바꿔 비교할 수 있게 했습니다.</p>
+    <div class="tbl"><table>
+      <tr><th>모드</th><th>설명</th></tr>
+      <tr><td class="num">hdbscan</td><td>기본값. 임베딩 + HDBSCAN + 키워드 토픽 추론</td></tr>
+      <tr><td class="num">kmeans</td><td>비교용 K-Means 군집화</td></tr>
+      <tr><td class="num">phrase_llm</td><td>HDBSCAN 결과를 LLM이 핵심 관점으로 다시 분류 (LLM을 쓸 수 없으면 HDBSCAN 결과로 대체)</td></tr>
+    </table></div>
+    <pre><span class="lbl">POST /cluster/run?algorithm=hdbscan</span><code><span class="c">// Request — LLM 모듈의 출력</span>
+{
+  <span class="k">"job_id"</span>: <span class="s">"..."</span>, <span class="k">"movie_id"</span>: <span class="s">"..."</span>, <span class="k">"movie_title"</span>: <span class="s">"..."</span>,
+  <span class="k">"phrases"</span>: [
+    { <span class="k">"review_id"</span>: <span class="s">"r_001"</span>, <span class="k">"text"</span>: <span class="s">"배우들 연기가 좋았다"</span>, <span class="k">"sentiment"</span>: <span class="s">"positive"</span> }
+  ]
+}
+
+<span class="c">// Response — 의견 그룹</span>
+{
+  <span class="k">"clusters"</span>: [
+    { <span class="k">"cluster_id"</span>: <span class="s">"cl_001"</span>, <span class="k">"topic"</span>: <span class="s">"연기"</span>, <span class="k">"sentiment"</span>: <span class="s">"positive"</span>,
+      <span class="k">"count"</span>: <span class="s">N</span>, <span class="k">"review_count"</span>: <span class="s">M</span>, <span class="k">"phrases"</span>: [<span class="s">"..."</span>] }
+  ]
+}</code></pre>
+    <p class="muted">위 예시 값은 형식 설명용입니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span>설계 시 고민한 점</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">🔢</div><h4>군집 수를 모른다</h4><p class="muted">영화마다 의견 수가 달라 K를 고정할 수 없음 → 밀도 기반 HDBSCAN으로 자동 결정</p></div>
+      <div class="card"><div class="ico">🌏</div><h4>한국어 문구</h4><p class="muted">짧은 한국어 구문의 의미 유사도를 위해 다국어 paraphrase 모델 + 정규화 임베딩 사용</p></div>
+      <div class="card"><div class="ico">⚖️</div><h4>같은 주제, 다른 평가</h4><p class="muted">토픽만으로 묶으면 칭찬과 비판이 섞임 → (토픽 × 감성)으로 그룹 분리</p></div>
+      <div class="card"><div class="ico">🔍</div><h4>소수 의견 보존</h4><p class="muted">노이즈를 버리는 대신 토픽 추론으로 재배치해 언급 수가 적은 의견도 결과에 남김</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">07</span>평가 결과 및 개선 방향</h2>
+    <p>팀 설계 문서에서 정한 품질 목표와, 담당한 클러스터링 모듈의 측정 결과입니다.</p>
+    <div class="callout">클러스터링 품질 지표인 <b class="hl">Silhouette Score 0.45</b>를 측정해 목표치(0.3)를 넘겼습니다.</div>
+    <div class="tbl"><table>
+      <tr><th>항목</th><th>목표</th><th>결과</th></tr>
+      <tr><td>군집 분리도 (Silhouette Score)</td><td class="num">≥ 0.3</td><td class="num">0.45 ✓</td></tr>
+      <tr><td>핵심 문구 추출 F1</td><td class="num">≥ 0.75</td><td class="muted">—</td></tr>
+      <tr><td>Top-3 의견 적합도</td><td class="num">≥ 70%</td><td class="muted">—</td></tr>
+      <tr><td>결과 조회 API 응답</td><td class="num">≤ 1초</td><td class="muted">—</td></tr>
+    </table></div>
+    <h3>개선하고 싶은 점</h3>
+    <ul class="list">
+      <li>Silhouette Score 계산을 파이프라인에 넣어 <code>min_cluster_size</code> 등 파라미터를 데이터 규모별로 자동 튜닝</li>
+      <li>그룹별 대표 문장을 중심점(centroid)에 가장 가까운 문구로 선택</li>
+      <li>출력에 문구별 review_id를 유지해 "이 의견을 말한 리뷰 보기" 기능과 연결</li>
+      <li>키워드 사전 기반 토픽 추론을 임베딩 유사도 기반 분류로 개선</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">08</span>성과 요약</h2>
+    <ul class="list">
+      <li>다국어 임베딩 + <b class="hl">HDBSCAN</b>으로 군집 수를 미리 정하지 않는 의견 그룹화 모듈 구현, <b class="hl">Silhouette Score 0.45</b> 달성 (목표 0.3)</li>
+      <li><b class="hl">(토픽 × 감성)</b> 단위 그룹과 언급 수 기반 정렬로 상위 의견을 바로 보여줄 수 있는 구조 설계</li>
+      <li>hdbscan / kmeans / phrase_llm 세 가지 모드를 <b class="hl">하나의 API</b>로 비교할 수 있게 제공</li>
+      <li>Pydantic JSON 계약으로 LLM 모듈·파이프라인 모듈과 독립적으로 개발하고 연동</li>
+      <li>이후 이 서비스를 직접 컨테이너화해 <b class="hl">AWS EKS 배포·운영 프로젝트</b>로 확장</li>
+    </ul>
+  </section>
+
+  <nav class="pager mono">
+    <a href="project1.html">← 이전 프로젝트: Movie Review DevOps</a>
+    <a href="index.html#projects">포트폴리오로 →</a>
+  </nav>
+</main>
+
+<footer class="mono">한준희 · Cloud Infrastructure &amp; DevOps Engineer</footer>
+<script>
+const b = document.getElementById("themeBtn");
+const sync = () => (b.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Light" : "☾ Dark");
+sync();
+b.onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); sync(); };
+</script>
+</body>
+</html>

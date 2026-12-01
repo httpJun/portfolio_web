@@ -1,0 +1,20 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets — never commit keys
+*.pem
+*.key
+.env
+.env.*
+
+# Local Claude settings
+.claude/
+
+# Terraform (for later)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
