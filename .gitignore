@@ -22,3 +22,6 @@ crash.log
 # Terraform plan files
 tfplan
 *.tfplan
+
+# Generated PDF (scripts/export-pdf.sh)
+*.pdf
