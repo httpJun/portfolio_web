@@ -97,45 +97,6 @@
 
   .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s, transform .6s; }
   .reveal.show { opacity: 1; transform: none; }
-
-  /* ---------- 인쇄 / PDF ---------- */
-  .print-only { display: none; }
-  @page { size: A4; margin: 14mm 12mm; }
-  @media print {
-    html[data-theme] {
-      --bg: #fff; --bg2: #fff; --card: #fff; --line: #d9dee5; --text: #111827; --muted: #4b5563;
-      --accent: #0a7f47; --accent2: #0b62a3; --chip: #eef1f5; --shadow: none;
-    }
-    html { scroll-behavior: auto; }
-    body { font-size: 10.5pt; line-height: 1.6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    header, .btns, .badge, .cursor, .theme-btn { display: none !important; }
-    .print-only { display: block; }
-    .print-url { font-size: 10pt; color: var(--accent2); margin-top: -12px; }
-    .wrap { max-width: none; padding: 0; }
-    .hero { min-height: 0; display: block; padding: 0 0 18px; }
-    .hero h1 { font-size: 30pt; margin-bottom: 4px; }
-    .whoami { font-size: 12pt; margin-bottom: 8px; }
-    .tagline { font-size: 11pt; margin-bottom: 18px; max-width: none; }
-    section.block { padding: 18px 0; }
-    .sec-h { font-size: 17pt; margin-bottom: 12px; break-after: avoid; }
-    .sec-title { margin-bottom: 2px; break-after: avoid; }
-    .reveal { opacity: 1 !important; transform: none !important; }
-    .card { padding: 14px 16px; border-radius: 10px; box-shadow: none; break-inside: avoid; }
-    .card:hover { transform: none; }
-    .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .grid.two { grid-template-columns: 1fr; }
-    .about { grid-template-columns: 1.6fr 1fr; gap: 12px; }
-    .stats { gap: 8px; }
-    .stat .num { font-size: 18pt; }
-    .metric { font-size: 15pt; }
-    .icon { font-size: 18px; margin-bottom: 4px; }
-    .chip { font-size: 8pt; padding: 1px 7px; }
-    .terminal { display: none; }
-    .proj { cursor: default; }
-    .proj ul { font-size: 10pt; }
-    .contact-wrap { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
-    footer { padding: 14px 0 0; }
-  }
 </style>
 </head>
 <body>
@@ -162,7 +123,6 @@
       <h1 id="name"></h1>
       <p class="whoami mono">$ whoami — <b id="role"></b> <span class="cursor"></span></p>
       <p class="tagline" id="tagline"></p>
-      <p class="print-only print-url mono">🔗 https://junhui.13-209-214-185.nip.io · github.com/httpJun · corkdwnsgml@naver.com</p>
       <div class="btns">
         <a class="btn primary" href="#projects">프로젝트 보기</a>
         <a class="btn ghost" href="#contact">연락하기</a>

@@ -12,7 +12,12 @@ PORT="${PORT:-8765}"
 PAGES=(index project1 project2)
 
 TMP="$(mktemp -d)"
-python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$ROOT/site" >/dev/null 2>&1 &
+# 원본 site/ 는 그대로 두고, 임시 복사본에만 인쇄 스타일(pdf/*.css)과 주소 줄을 넣습니다.
+cp -R "$ROOT/site" "$TMP/site"
+cp "$ROOT"/pdf/*.css "$TMP/site/"
+python3 "$ROOT/pdf/inject.py" "$TMP/site"
+
+python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$TMP/site" >/dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true; rm -rf "$TMP"' EXIT
 sleep 1
