@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>한준희 포트폴리오 (요약)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  /* 제출용 요약 PDF 전용 문서 (사이트와 별개). scripts/export-summary-pdf.sh 로 출력 */
+  @page { size: A4; margin: 0; }
+  :root {
+    --text: #111827; --muted: #4b5563; --line: #dde3ea; --soft: #f5f7fa;
+    --accent: #0a7f47; --accent2: #0b62a3; --warn: #b45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans KR", sans-serif; color: var(--text); font-size: 9.6pt; line-height: 1.55;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+  .mono, code { font-family: "JetBrains Mono", monospace; }
+  a { color: var(--accent2); text-decoration: none; }
+
+  .page { width: 210mm; height: 297mm; padding: 13mm 14mm 11mm; position: relative; overflow: hidden;
+          display: flex; flex-direction: column; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .pfoot { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); display: flex;
+           justify-content: space-between; font-size: 7.5pt; color: #8a94a3; }
+
+  .kicker { font-size: 8pt; color: var(--accent); letter-spacing: .02em; }
+  h1 { font-size: 26pt; line-height: 1.15; }
+  h2 { font-size: 14pt; margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px; }
+  h2 .n { font-family: "JetBrains Mono", monospace; color: var(--accent); font-size: 10pt; }
+  h3 { font-size: 10.5pt; margin: 0 0 5px; }
+  .sec { margin-top: 11px; }
+  .sec:first-of-type { margin-top: 0; }
+  p { margin-bottom: 5px; }
+  .muted { color: var(--muted); }
+  b.hl { color: var(--accent); }
+  ul.dot { padding-left: 15px; } ul.dot li { margin-bottom: 2px; }
+
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+  .soft { background: var(--soft); border-color: transparent; }
+  .row { display: grid; gap: 8px; }
+  .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-family: "JetBrains Mono", monospace; font-size: 7.2pt; background: #eef1f5; color: #374151; padding: 1px 6px; border-radius: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  th, td { text-align: left; padding: 4.5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; background: var(--soft); font-size: 8pt; }
+  td.num { font-family: "JetBrains Mono", monospace; color: var(--accent); white-space: nowrap; font-size: 8.2pt; }
+  td.k { white-space: nowrap; font-weight: 500; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-family: "JetBrains Mono", monospace; font-size: 8pt; }
+  .flow span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: #fff; }
+  .flow span.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .flow i { color: #9aa3af; font-style: normal; }
+
+  .meta { display: grid; grid-template-columns: .8fr 1fr 1.2fr 1.5fr; gap: 6px; margin: 8px 0 4px; }
+  .meta div { background: var(--soft); border-radius: 6px; padding: 5px 9px; }
+  .meta dt { font-size: 7.2pt; color: var(--muted); }
+  .meta dd { font-size: 8.8pt; font-weight: 500; }
+
+  .steps { counter-reset: s; display: grid; gap: 4px; }
+  .steps > div { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: baseline; }
+  .steps > div::before { counter-increment: s; content: counter(s, decimal-leading-zero);
+                         font-family: "JetBrains Mono", monospace; color: var(--accent); font-weight: 700; font-size: 8.5pt; }
+
+  .metric { font-family: "JetBrains Mono", monospace; font-size: 13pt; font-weight: 700; color: var(--accent); line-height: 1.25; }
+  .callout { border-left: 3px solid var(--accent); background: #eef7f2; padding: 7px 11px; border-radius: 0 6px 6px 0; }
+  .callout.warn { border-color: var(--warn); background: #fdf5ec; }
+
+  .ts { display: grid; grid-template-columns: 44px 1fr; gap: 3px 10px; }
+  .ts dt { font-family: "JetBrains Mono", monospace; font-size: 8pt; color: var(--accent2); padding-top: 1px; }
+  .ts dt.bad { color: var(--warn); }
+
+  pre { background: var(--soft); border-radius: 6px; padding: 7px 10px; font-size: 7.8pt; line-height: 1.5; white-space: pre-wrap; }
+  .c { color: #6b7280; } .s { color: #9a5b00; }
+
+  /* page 1 */
+  .hero { padding-bottom: 10px; border-bottom: 2px solid var(--text); margin-bottom: 12px; }
+  .hero .role { font-family: "JetBrains Mono", monospace; color: var(--accent2); font-size: 11pt; font-weight: 600; margin: 3px 0 6px; }
+  .contact { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 8.6pt; }
+  .contact span { color: var(--muted); }
+  .stat { text-align: center; padding: 8px 6px; }
+  .stat .v { font-family: "JetBrains Mono", monospace; font-size: 15pt; font-weight: 700; color: var(--accent); }
+  .stat .l { font-size: 7.8pt; color: var(--muted); }
+  .proj-row { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .proj-row:last-child { border-bottom: 0; }
+  .proj-row .no { font-family: "JetBrains Mono", monospace; color: var(--accent); font-weight: 700; font-size: 11pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 1. PROFILE -->
+<section class="page">
+  <div class="hero">
+    <p class="kicker mono">// PORTFOLIO</p>
+    <h1>한준희</h1>
+    <p class="role">Cloud Infrastructure &amp; DevOps Engineer</p>
+    <div class="contact">
+      <div><span>Web</span> <a href="https://junhui.13-209-214-185.nip.io">junhui.13-209-214-185.nip.io</a></div>
+      <div><span>GitHub</span> <a href="https://github.com/httpJun">github.com/httpJun</a></div>
+      <div><span>Email</span> <a href="mailto:corkdwnsgml@naver.com">corkdwnsgml@naver.com</a></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">01</span>About</h2>
+    <p>Terraform으로 인프라를 코드화하고, GitHub Actions와 Argo CD로 배포를 자동화하며, Kubernetes 운영 중 발생한 장애를 <b>직접 재현하고 복구</b>해 본 클라우드 엔지니어 지망생입니다.</p>
+    <p class="muted">AWS 위에 VPC·EKS·ECR·IAM을 구성하고 OIDC 기반 CI/CD와 GitOps 배포 파이프라인을 설계했습니다. HPA·Cluster Autoscaler, Prometheus/Grafana, 자동 롤백, DB 백업·복구까지 운영 시나리오를 실험하고 <b>측정값과 한계를 함께 기록</b>합니다. "배포가 되는 것"을 넘어 "안전하게 운영되는 것"을 목표로 합니다.</p>
+  </div>
+
+  <div class="row c4 sec">
+    <div class="box stat"><div class="v">CKA</div><div class="l">Kubernetes Administrator</div></div>
+    <div class="box stat"><div class="v">AWS</div><div class="l">Solutions Architect – Associate</div></div>
+    <div class="box stat"><div class="v">4.01</div><div class="l">GPA / 4.5 (전공 4.0)</div></div>
+    <div class="box stat"><div class="v">5</div><div class="l">Certifications</div></div>
+  </div>
+
+  <div class="row c2 sec" style="gap:14px">
+    <div>
+      <h2><span class="n">02</span>Education</h2>
+      <div class="box">
+        <h3>삼육대학교</h3>
+        <p class="muted" style="margin:0">인공지능융합학부 인공지능공학전공</p>
+        <p class="mono" style="font-size:8.2pt;color:var(--accent2);margin:3px 0 0">2027.02 졸업예정</p>
+        <p style="margin:2px 0 0">전체 학점 4.01 / 4.5 · 전공 학점 4.0 / 4.5</p>
+      </div>
+    </div>
+    <div>
+      <h2><span class="n">03</span>Certifications</h2>
+      <table>
+        <tr><td class="k">Certified Kubernetes Administrator (CKA)</td><td class="num">2026.09</td></tr>
+        <tr><td class="k">AWS Certified Solutions Architect – Associate</td><td class="num">2026.05</td></tr>
+        <tr><td class="k">정보처리기사</td><td class="num">2026.09</td></tr>
+        <tr><td class="k">컴퓨터활용능력 2급</td><td class="num">2026.05</td></tr>
+        <tr><td class="k">리눅스마스터 2급</td><td class="num">2026.01</td></tr>
+        <tr><td class="k">TOEIC 630</td><td class="num">어학</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">04</span>Projects at a glance</h2>
+    <div class="box">
+      <div class="proj-row">
+        <div class="no">01</div>
+        <div>
+          <h3>Movie Review DevOps — AWS EKS · GitOps 운영 프로젝트 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.10 · 개인</span></h3>
+          <p style="margin:0 0 4px">캡스톤 서비스를 AWS EKS에 배포하고 CI/CD·GitOps·모니터링·장애 복구까지 운영 전 과정을 구축하고 검증 <span class="muted" style="white-space:nowrap">→ p.3–4</span></p>
+          <div class="chips"><span class="chip">Terraform</span><span class="chip">AWS EKS</span><span class="chip">GitHub Actions</span><span class="chip">Argo CD</span><span class="chip">Prometheus</span><span class="chip">Docker</span></div>
+        </div>
+      </div>
+      <div class="proj-row">
+        <div class="no">02</div>
+        <div>
+          <h3>LLM 기반 영화 리뷰 의견 구조화 시스템 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.03–06 · 4인 팀 · 임베딩/클러스터링 담당</span></h3>
+          <p style="margin:0 0 4px">리뷰 핵심 문구를 임베딩·HDBSCAN으로 묶어 영화별 의견 요약 제공, <b class="hl">Silhouette 0.45</b> (목표 0.3) <span class="muted" style="white-space:nowrap">→ p.5</span></p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">sentence-transformers</span><span class="chip">HDBSCAN</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pfoot mono"><span>한준희 · Cloud Infrastructure &amp; DevOps Engineer</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================================================ 2. COMPETENCIES -->
+<section class="page">
+  <p class="kicker mono">// CORE COMPETENCIES</p>
+  <div class="sec">
+    <h2><span class="n">05</span>Operations Highlights</h2>
+    <p class="muted" style="margin-bottom:7px">Movie Review DevOps 프로젝트에서 직접 일으키고 측정한 운영 결과입니다.</p>
+    <div class="row c3">
+      <div class="box"><div class="metric">11.2s</div><h3>GitOps 자동 롤백</h3><p class="muted" style="margin:0">잘못된 readiness probe 배포를 감지 → git revert → Argo CD 동기화로 복구. HTTP 체크 80/80 성공.</p></div>
+      <div class="box"><div class="metric">3.63GB → 0.97GiB</div><h3>DiskPressure 트러블슈팅</h3><p class="muted" style="margin:0">20GiB 노드의 DiskPressure 원인을 CUDA 패키지로 파악. 롤백 후 CPU-only PyTorch로 이미지 경량화.</p></div>
+      <div class="box"><div class="metric">1 → 2 → 1</div><h3>오토스케일링 검증</h3><p class="muted" style="margin:0">CPU 부하로 HPA 파드 확장·축소, Pending 파드 발생 시 Cluster Autoscaler 노드 확장·축소를 EKS에서 확인.</p></div>
+      <div class="box"><div class="metric">0 Keys</div><h3>장기 Access Key 제거</h3><p class="muted" style="margin:0">GitHub Actions ↔ AWS를 OIDC Role로 인증. PR에는 AWS 권한을 주지 않고 main에서만 ECR 푸시.</p></div>
+      <div class="box"><div class="metric">10,000 rows</div><h3>PostgreSQL 백업·복구</h3><p class="muted" style="margin:0">리뷰 1만 건 합성 데이터 복구 후 행 수·MD5 체크섬 일치 검증. 복구 0.153초.</p></div>
+      <div class="box"><div class="metric">Firing → Inactive</div><h3>모니터링·알림</h3><p class="muted" style="margin:0">kube-prometheus-stack으로 Pod/Node 메트릭 수집, PrometheusRule CPU 알림 동작 확인.</p></div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:14px">
+    <h2><span class="n">06</span>Skills</h2>
+    <table>
+      <tr><th style="width:23%">분야</th><th style="width:37%">활용</th><th>도구</th></tr>
+      <tr><td class="k">AWS</td><td>VPC 설계, EKS 운영, 레지스트리, 권한 관리</td><td><div class="chips"><span class="chip">EKS</span><span class="chip">ECR</span><span class="chip">VPC</span><span class="chip">ALB</span><span class="chip">IAM</span><span class="chip">OIDC</span></div></td></tr>
+      <tr><td class="k">IaC</td><td>AWS 리소스를 코드로 생성·변경·삭제</td><td><div class="chips"><span class="chip">Terraform</span></div></td></tr>
+      <tr><td class="k">Kubernetes</td><td>워크로드 배포, 오토스케일링, 멀티테넌시</td><td><div class="chips"><span class="chip">HPA</span><span class="chip">Cluster Autoscaler</span><span class="chip">RBAC</span><span class="chip">ResourceQuota</span><span class="chip">k3d</span><span class="chip">Rancher</span></div></td></tr>
+      <tr><td class="k">CI/CD · GitOps</td><td>품질 게이트 → 빌드 → digest 기반 배포</td><td><div class="chips"><span class="chip">GitHub Actions</span><span class="chip">Argo CD</span><span class="chip">Trivy</span><span class="chip">pytest</span><span class="chip">Ruff</span></div></td></tr>
+      <tr><td class="k">Observability</td><td>메트릭 수집, 대시보드, 알림 규칙</td><td><div class="chips"><span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">kube-prometheus-stack</span></div></td></tr>
+      <tr><td class="k">Container</td><td>멀티 컨테이너 구성, 이미지 최적화</td><td><div class="chips"><span class="chip">Docker</span><span class="chip">Docker Compose</span></div></td></tr>
+      <tr><td class="k">Linux</td><td>서버 운영, 셸 기반 자동화</td><td><div class="chips"><span class="chip">Ubuntu</span><span class="chip">Bash</span></div></td></tr>
+      <tr><td class="k">Backend · Data</td><td>API 서버, DB 마이그레이션</td><td><div class="chips"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Alembic</span></div></td></tr>
+      <tr><td class="k">AI</td><td>LLM 텍스트 분석, 임베딩 클러스터링</td><td><div class="chips"><span class="chip">LLM</span><span class="chip">sentence-transformers</span><span class="chip">HDBSCAN</span></div></td></tr>
+    </table>
+  </div>
+
+  <div class="pfoot mono"><span>한준희 · Cloud Infrastructure &amp; DevOps Engineer</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================================================ 3. PROJECT 01 (1/2) -->
+<section class="page">
+  <p class="kicker mono">// PROJECT 01 · 1/2</p>
+  <h1 style="font-size:17pt">Movie Review DevOps — AWS EKS · GitOps 운영 프로젝트</h1>
+  <dl class="meta">
+    <div><dt>기간</dt><dd>2026.10</dd></div>
+    <div><dt>유형</dt><dd>개인 프로젝트</dd></div>
+    <div><dt>역할</dt><dd>인프라 · CI/CD · 운영 전체</dd></div>
+    <div><dt>저장소</dt><dd><a href="https://github.com/httpJun/movie-review-devops">httpJun/movie-review-devops</a></dd></div>
+  </dl>
+  <div class="chips" style="margin-bottom:8px"><span class="chip">Terraform</span><span class="chip">AWS EKS</span><span class="chip">ECR</span><span class="chip">ALB</span><span class="chip">IAM·OIDC</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Argo CD</span><span class="chip">Trivy</span><span class="chip">HPA</span><span class="chip">Cluster Autoscaler</span><span class="chip">Prometheus</span><span class="chip">Grafana</span></div>
+
+  <div class="sec">
+    <h2><span class="n">01</span>개요 · 배경</h2>
+    <p>전공 캡스톤에서 팀으로 개발한 <b>영화 리뷰 분석 서비스</b>(FastAPI · Next.js · PostgreSQL)를 대상으로, AWS 인프라 구축부터 CI/CD, GitOps 배포, Kubernetes 운영, 장애 복구 실험까지 <b class="hl">혼자 설계하고 검증</b>했습니다.</p>
+    <p class="muted">캡스톤은 기능 구현에 집중해 로컬에서만 동작했고, 인프라 코드화·안전한 배포·장애 대응 절차가 비어 있었습니다. CKA·AWS SAA로 쌓은 지식을 실제 서비스 위에서 <b>재현 가능한 실험과 수치</b>로 검증하는 것이 목표였습니다. 비용 관리를 위해 AWS 리소스는 검증 후 삭제했습니다.</p>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">02</span>아키텍처</h2>
+    <div class="flow" style="margin-bottom:6px"><span>Browser</span><i>→</i><span class="on">ALB</span><i>→</i><span>Next.js (API 프록시)</span><i>→</i><span>FastAPI</span><i>→</i><span>PostgreSQL</span></div>
+    <table>
+      <tr><td class="k" style="width:22%">Region / VPC</td><td>ap-northeast-2, VPC 10.0.0.0/16, 2 AZ × (public + private) 서브넷</td></tr>
+      <tr><td class="k">EKS</td><td>EKS 1.35, 컨트롤 플레인 ENI는 private, API는 private + 관리자 IP /32만 허용</td></tr>
+      <tr><td class="k">Node Group</td><td>t3.large ON_DEMAND, 루트 20GiB (Autoscaler 실험 min 1 / max 2)</td></tr>
+      <tr><td class="k">비용 절감</td><td>NAT Gateway 미사용, 실습 후 리소스 삭제 및 정리 스크립트로 확인</td></tr>
+      <tr><td class="k">Registry</td><td>ECR, 커밋 SHA 태그 (latest 미사용), 배포는 image digest 고정</td></tr>
+      <tr><td class="k">권한</td><td>GitHub Actions → OIDC Role (main 브랜치로 신뢰 제한), 장기 Access Key 없음</td></tr>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">03</span>CI/CD · GitOps 파이프라인</h2>
+    <div class="steps box">
+      <div><p style="margin:0"><b>품질 게이트</b> — Ruff · pytest, Trivy 시크릿·이미지 스캔, 컨테이너 빌드, 스모크 테스트. PR에는 AWS·쓰기 권한 없음</p></div>
+      <div><p style="margin:0"><b>Quality gate 단일 판정</b> — 실패·취소·스킵은 모두 실패. 수정 가능한 HIGH/CRITICAL 취약점 차단</p></div>
+      <div><p style="margin:0"><b>OIDC → ECR 푸시</b> — 검증된 이미지를 <b>다시 빌드하지 않고</b> 그대로 푸시, 태그는 커밋 SHA</p></div>
+      <div><p style="margin:0"><b>digest PR 자동 생성</b> — GitOps Deployment의 image digest만 바꾸는 PR. main 직접 push 제거</p></div>
+      <div><p style="margin:0"><b>사람이 머지 → Argo CD 동기화</b> — "이미지 게시 = 배포 승인"이 아니도록 분리 (auto-sync, selfHeal)</p></div>
+    </div>
+  </div>
+
+  <div class="pfoot mono"><span>Project 01 · Movie Review DevOps</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================================================ 4. PROJECT 01 (2/2) -->
+<section class="page">
+  <p class="kicker mono">// PROJECT 01 · 2/2</p>
+  <div class="sec">
+    <h2><span class="n">04</span>운영 실험 및 결과</h2>
+    <table>
+      <tr><th style="width:17%">실험</th><th>환경 · 방법</th><th style="width:27%">결과</th><th style="width:7%">날짜</th></tr>
+      <tr><td class="k">HPA (EKS)</td><td>backend HPA min 1 / max 2, CPU 50%, 인위적 CPU 부하</td><td class="num">1 → 2 → 1</td><td>10.01</td></tr>
+      <tr><td class="k">CPU 알림</td><td>PrometheusRule: 2분 평균 CPU &gt; 0.2 core, 240초 부하</td><td class="num">Pending → Firing → Inactive</td><td>10.04</td></tr>
+      <tr><td class="k">Cluster Autoscaler</td><td>EKS, 1 CPU 요청 파드 2개로 Pending 유도 → 축소</td><td class="num">노드 1 → 2 → 1<br>확장 약 1분 10초</td><td>10.10</td></tr>
+      <tr><td class="k">노드 장애 (로컬)</td><td>k3d 워커 1대 강제 중지, 1초 간격 HTTP 요청</td><td class="num">613건 중 12건 실패<br>대체 파드 응답 5분 46초</td><td>10.10</td></tr>
+      <tr><td class="k">DB 백업·복구</td><td>pg_dump -Fc → 새 DB pg_restore, 영화 100 / 리뷰 10,000건</td><td class="num">행 수·MD5 일치<br>복구 0.153초</td><td>10.19</td></tr>
+      <tr><td class="k">HPA 성능 (로컬)</td><td>k6 30 RPS · 120초, 파드 1개 vs 2개 고정</td><td class="num">p95 3.71s → 8.07ms</td><td>10.19</td></tr>
+      <tr><td class="k">GitOps 자동 롤백</td><td>잘못된 readinessProbe 배포 → 감지 스크립트 git revert → Argo CD 동기화</td><td class="num">감지 후 11.169초 복구<br>HTTP 80/80 성공</td><td>10.20</td></tr>
+    </table>
+    <p class="muted" style="font-size:8pt;margin-top:4px">※ 단일 실행 기준. 5분 46초는 다운타임이 아닌 "대체 파드 첫 응답까지의 시간", 롤백 판단은 직접 작성한 Python 스크립트가 수행.</p>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">05</span>트러블슈팅 — EKS DiskPressure로 배포 중단</h2>
+    <div class="box">
+      <dl class="ts">
+        <dt class="bad">증상</dt><dd>backend 새 파드가 ContainerStatusUnknown으로 반복 실패, <code>rollout status</code> 타임아웃. Argo CD는 Synced인데 Progressing에서 멈춤. 노드 DiskPressure=True</dd>
+        <dt>분석</dt><dd>노드 디스크 19.93GiB 중 12.71GiB 사용, 이미지 FS 9.45GiB. backend 이미지 약 3.63GB — CPU 노드에 불필요한 CUDA/NVIDIA/Triton 패키지가 uv.lock에 포함</dd>
+        <dt>조치</dt><dd>① GitOps로 이전 image digest 즉시 롤백 ② pytorch-cpu 인덱스로 CPU 전용 torch, uv.lock 재생성, <code>uv sync --no-dev --no-cache</code>, apt 캐시 정리</dd>
+        <dt>결과</dt><dd>로컬 이미지 약 <b class="hl">0.97GiB</b>, CUDA 패키지 0개. EKS 롤아웃 성공, DiskPressure=False, Argo CD Healthy</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="row c2 sec" style="gap:12px">
+    <div>
+      <h2><span class="n">06</span>배운 점</h2>
+      <ul class="dot">
+        <li><b>Synced ≠ 정상 동작</b> — revision, digest, rollout, API 응답까지 확인</li>
+        <li>배포 플랫폼 기준으로 불필요한 의존성·이미지 크기 점검</li>
+        <li>이전 digest 보존 덕분에 GitOps 롤백이 즉시 가능</li>
+        <li>일시적 자원 부족은 사후 kubectl로 설명 어려움 → 디스크 추이 모니터링 필요</li>
+      </ul>
+    </div>
+    <div>
+      <h2><span class="n">07</span>한계 및 향후 계획</h2>
+      <ul class="dot">
+        <li>앱 멀티 AZ HA, EKS 노드 장애 복구·무중단 배포 미검증</li>
+        <li>PostgreSQL·모니터링 데이터 임시 저장 → PVC, 정기 백업, PITR</li>
+        <li>Alertmanager·외부 알림(Slack 등) 미검증</li>
+        <li>HPA + Cluster Autoscaler 통합 부하 테스트 필요</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pfoot mono"><span>Project 01 · Movie Review DevOps</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================================================ 5. PROJECT 02 -->
+<section class="page">
+  <p class="kicker mono">// PROJECT 02</p>
+  <h1 style="font-size:17pt">LLM 기반 영화 리뷰 의견 구조화 시스템</h1>
+  <dl class="meta">
+    <div><dt>기간</dt><dd>2026.03 – 2026.06</dd></div>
+    <div><dt>유형</dt><dd>전공 캡스톤 · 4인 팀</dd></div>
+    <div><dt>역할</dt><dd>리뷰 임베딩 · 클러스터링</dd></div>
+    <div><dt>저장소</dt><dd><a href="https://github.com/JustJaebbang/capstone">JustJaebbang/capstone</a></dd></div>
+  </dl>
+  <div class="chips" style="margin-bottom:8px"><span class="chip">Python</span><span class="chip">sentence-transformers</span><span class="chip">HDBSCAN</span><span class="chip">FastAPI</span><span class="chip">Pydantic</span><span class="chip">PostgreSQL</span><span class="chip">SQLAlchemy</span><span class="chip">LLM</span><span class="chip">Next.js</span></div>
+
+  <div class="sec">
+    <h2><span class="n">01</span>개요 · 배경</h2>
+    <p>수많은 영화 리뷰에서 LLM으로 <b>핵심 문구와 감성</b>을 뽑고, 의미가 비슷한 문구끼리 묶어 영화별로 "사람들이 실제로 많이 말하는 의견"을 요약하는 배치 분석 시스템입니다. 별점이나 긍정/부정 비율만으로는 <b>무엇이 좋고 아쉬운지</b> 알 수 없다는 문제에서 출발했습니다.</p>
+    <div class="flow" style="margin:6px 0 2px"><span>리뷰 수집</span><i>→</i><span>Pipeline / API</span><i>→</i><span>LLM 문구·감성 추출</span><i>→</i><span class="on">임베딩 · 클러스터링 (본인)</span><i>→</i><span>결과 생성</span><i>→</i><span>Frontend</span></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">02</span>담당 — 클러스터링 파이프라인</h2>
+    <div class="steps box">
+      <div><p style="margin:0"><b>문구 임베딩</b> — 다국어 모델 <code>paraphrase-multilingual-MiniLM-L12-v2</code>, L2 정규화로 거리 안정화</p></div>
+      <div><p style="margin:0"><b>HDBSCAN 군집화</b> — 군집 수를 미리 정하지 않는 밀도 기반, <code>min_cluster_size=2, min_samples=1</code></p></div>
+      <div><p style="margin:0"><b>토픽 추론</b> — 연기·스토리·연출·영상미 등 11개 관점 키워드 사전 매칭, 없으면 "기타"</p></div>
+      <div><p style="margin:0"><b>(토픽 × 감성) 의견 그룹</b> — 같은 토픽의 칭찬/비판 분리, 노이즈도 재배치해 소수 의견 보존</p></div>
+      <div><p style="margin:0"><b>정렬 · API</b> — 언급 수 순 정렬, <code>POST /cluster/run?algorithm=</code> hdbscan / kmeans / phrase_llm 비교</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">03</span>설계 시 고민한 점</h2>
+    <div class="row c4">
+      <div class="box"><h3>군집 수를 모른다</h3><p class="muted" style="margin:0">영화마다 의견 수가 달라 K 고정 불가 → HDBSCAN</p></div>
+      <div class="box"><h3>한국어 문구</h3><p class="muted" style="margin:0">짧은 구문 유사도 → 다국어 paraphrase + 정규화</p></div>
+      <div class="box"><h3>같은 주제, 다른 평가</h3><p class="muted" style="margin:0">칭찬·비판 혼재 → (토픽 × 감성) 분리</p></div>
+      <div class="box"><h3>소수 의견 보존</h3><p class="muted" style="margin:0">노이즈를 버리지 않고 토픽 추론으로 재배치</p></div>
+    </div>
+  </div>
+
+  <div class="row sec" style="grid-template-columns: 1fr 1.5fr; gap:12px">
+    <div>
+      <h2><span class="n">04</span>결과</h2>
+      <div class="callout">
+        <div class="metric">Silhouette 0.45</div>
+        <p style="margin:2px 0 0">클러스터링 품질 목표(≥ 0.3) 달성</p>
+      </div>
+      <p class="muted" style="font-size:8pt;margin-top:5px">팀 목표: 문구 추출 F1 ≥ 0.75, Top-3 의견 적합도 ≥ 70%, 결과 조회 ≤ 1초</p>
+    </div>
+    <div>
+      <h2><span class="n">05</span>개선 방향</h2>
+      <ul class="dot">
+        <li>Silhouette 계산을 파이프라인에 넣어 파라미터 자동 튜닝</li>
+        <li>그룹 대표 문장을 centroid에 가장 가까운 문구로 선택</li>
+        <li>출력에 review_id 유지 → "이 의견을 말한 리뷰 보기" 연결</li>
+        <li>키워드 사전 토픽 추론을 임베딩 유사도 기반으로 개선</li>
+        <li>이후 이 서비스를 직접 컨테이너화해 <b>Project 01</b>로 확장</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pfoot mono"><span>Project 02 · LLM 리뷰 의견 구조화</span><span class="pn"></span></div>
+</section>
+
+<script>
+  // 쪽 번호와 넘침 검사 (넘친 쪽은 body[data-overflow] 에 기록)
+  const pages = [...document.querySelectorAll(".page")];
+  pages.forEach((p, i) => (p.querySelector(".pn").textContent = `${i + 1} / ${pages.length}`));
+  window.addEventListener("load", () => {
+    const over = pages.map((p, i) => (p.scrollHeight > p.clientHeight + 1 ? i + 1 : 0)).filter(Boolean);
+    document.body.dataset.overflow = over.join(",") || "none";
+  });
+</script>
+</body>
+</html>
