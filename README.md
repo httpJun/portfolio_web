@@ -87,5 +87,3 @@ terraform plan    # "No changes" 면 코드와 실제 인프라가 일치
 - [x] EC2 + nginx + Let's Encrypt 수동 배포
 - [x] GitHub Actions 자동 배포 (OIDC + S3 + SSM)
 - [x] Terraform으로 EC2 · 보안 그룹 · EIP · IAM · S3 코드화 (import, 무중단)
-- [ ] CloudWatch 알람 · 가용성 체크 · EBS 스냅샷 정책
-- [ ] 포트폴리오에 Project 03으로 정리
