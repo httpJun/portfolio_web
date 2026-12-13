@@ -86,6 +86,10 @@
   .proj-row { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .proj-row:last-child { border-bottom: 0; }
   .proj-row .no { font-family: "JetBrains Mono", monospace; color: var(--accent); font-weight: 700; font-size: 11pt; }
+  table.dec { font-size: 7.9pt; line-height: 1.45; }
+  table.dec td, table.dec th { padding: 4px 5px; }
+  table.dec code { font-size: 7.2pt; }
+  .op { color: var(--accent2); }
 </style>
 </head>
 <body>
@@ -134,7 +138,6 @@
         <tr><td class="k">정보처리기사</td><td class="num">2026.09</td></tr>
         <tr><td class="k">컴퓨터활용능력 2급</td><td class="num">2026.05</td></tr>
         <tr><td class="k">리눅스마스터 2급</td><td class="num">2026.01</td></tr>
-        <tr><td class="k">TOEIC 630</td><td class="num">어학</td></tr>
       </table>
     </div>
   </div>
@@ -146,7 +149,7 @@
         <div class="no">01</div>
         <div>
           <h3>Movie Review DevOps — AWS EKS · GitOps 운영 프로젝트 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.10 · 개인</span></h3>
-          <p style="margin:0 0 4px">캡스톤 서비스를 AWS EKS에 배포하고 CI/CD·GitOps·모니터링·장애 복구까지 운영 전 과정을 구축하고 검증 <span class="muted" style="white-space:nowrap">→ p.3–4</span></p>
+          <p style="margin:0 0 4px">캡스톤 서비스를 AWS EKS에 배포하고 CI/CD·GitOps·모니터링·장애 복구까지 운영 전 과정을 구축하고 검증 <span class="muted" style="white-space:nowrap">→ p.3–5</span></p>
           <div class="chips"><span class="chip">Terraform</span><span class="chip">AWS EKS</span><span class="chip">GitHub Actions</span><span class="chip">Argo CD</span><span class="chip">Prometheus</span><span class="chip">Docker</span></div>
         </div>
       </div>
@@ -154,8 +157,16 @@
         <div class="no">02</div>
         <div>
           <h3>LLM 기반 영화 리뷰 의견 구조화 시스템 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.03–06 · 4인 팀 · 임베딩/클러스터링 담당</span></h3>
-          <p style="margin:0 0 4px">리뷰 핵심 문구를 임베딩·HDBSCAN으로 묶어 영화별 의견 요약 제공, <b class="hl">Silhouette 0.45</b> (목표 0.3) <span class="muted" style="white-space:nowrap">→ p.5</span></p>
+          <p style="margin:0 0 4px">리뷰 핵심 문구를 임베딩·HDBSCAN으로 묶어 영화별 의견 요약 제공, <b class="hl">Silhouette 0.45</b> (목표 0.3) <span class="muted" style="white-space:nowrap">→ p.6</span></p>
           <div class="chips"><span class="chip">Python</span><span class="chip">sentence-transformers</span><span class="chip">HDBSCAN</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span></div>
+        </div>
+      </div>
+      <div class="proj-row">
+        <div class="no">03</div>
+        <div>
+          <h3>포트폴리오 사이트 인프라 — EC2 · Terraform · OIDC 무중단 배포 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.12 ~ 운영 중 · 개인</span></h3>
+          <p style="margin:0 0 4px">콘솔로 만든 웹 서버를 <code>import</code>로 교체 없이 코드화하고, SSH 없이 OIDC → S3 → SSM으로 자동 배포 <span class="muted" style="white-space:nowrap">→ p.7</span></p>
+          <div class="chips"><span class="chip">Terraform</span><span class="chip">EC2</span><span class="chip">SSM</span><span class="chip">S3</span><span class="chip">IAM·OIDC</span><span class="chip">nginx</span></div>
         </div>
       </div>
     </div>
@@ -199,9 +210,9 @@
   <div class="pfoot mono"><span>한준희 · Cloud Infrastructure &amp; DevOps Engineer</span><span class="pn"></span></div>
 </section>
 
-<!-- ============================================================ 3. PROJECT 01 (1/2) -->
+<!-- ============================================================ 3. PROJECT 01 (1/3) -->
 <section class="page">
-  <p class="kicker mono">// PROJECT 01 · 1/2</p>
+  <p class="kicker mono">// PROJECT 01 · 1/3</p>
   <h1 style="font-size:17pt">Movie Review DevOps — AWS EKS · GitOps 운영 프로젝트</h1>
   <dl class="meta">
     <div><dt>기간</dt><dd>2026.10</dd></div>
@@ -222,8 +233,8 @@
     <div class="flow" style="margin-bottom:6px"><span>Browser</span><i>→</i><span class="on">ALB</span><i>→</i><span>Next.js (API 프록시)</span><i>→</i><span>FastAPI</span><i>→</i><span>PostgreSQL</span></div>
     <table>
       <tr><td class="k" style="width:22%">Region / VPC</td><td>ap-northeast-2, VPC 10.0.0.0/16, 2 AZ × (public + private) 서브넷</td></tr>
-      <tr><td class="k">EKS</td><td>EKS 1.35, 컨트롤 플레인 ENI는 private, API는 private + 관리자 IP /32만 허용</td></tr>
-      <tr><td class="k">Node Group</td><td>t3.large ON_DEMAND, 루트 20GiB (Autoscaler 실험 min 1 / max 2)</td></tr>
+      <tr><td class="k">EKS</td><td>EKS 1.35, 컨트롤 플레인 ENI는 private 서브넷. API는 private 접근 + public 접근은 관리자 IP /32만 허용</td></tr>
+      <tr><td class="k">Node Group</td><td>t3.large ON_DEMAND, 퍼블릭 서브넷, 루트 20GiB (Autoscaler 실험 min 1 / max 2)</td></tr>
       <tr><td class="k">비용 절감</td><td>NAT Gateway 미사용, 실습 후 리소스 삭제 및 정리 스크립트로 확인</td></tr>
       <tr><td class="k">Registry</td><td>ECR, 커밋 SHA 태그 (latest 미사용), 배포는 image digest 고정</td></tr>
       <tr><td class="k">권한</td><td>GitHub Actions → OIDC Role (main 브랜치로 신뢰 제한), 장기 Access Key 없음</td></tr>
@@ -244,11 +255,44 @@
   <div class="pfoot mono"><span>Project 01 · Movie Review DevOps</span><span class="pn"></span></div>
 </section>
 
-<!-- ============================================================ 4. PROJECT 01 (2/2) -->
+<!-- ============================================================ 4. PROJECT 01 (2/3) 설계 결정 -->
 <section class="page">
-  <p class="kicker mono">// PROJECT 01 · 2/2</p>
+  <p class="kicker mono">// PROJECT 01 · 2/3</p>
   <div class="sec">
-    <h2><span class="n">04</span>운영 실험 및 결과</h2>
+    <h2><span class="n">04</span>설계 결정 — 무엇을 고르고 무엇을 감수했나</h2>
+    <p class="muted" style="font-size:8.4pt">단기 실습 환경에서 <b>비용 · 보안 · 운영 단순성</b> 사이의 우선순위를 정한 기록입니다. 근거는 저장소의 Terraform 코드와 문서에 있습니다.</p>
+    <table class="dec">
+      <tr><th style="width:13%">항목</th><th style="width:25%">결정</th><th style="width:14%">대안</th><th style="width:24%">고른 이유</th><th>감수한 것 · 운영이라면</th></tr>
+      <tr><td class="k">네트워크</td><td>워커 노드를 <b>퍼블릭 서브넷</b>에 두고 NAT Gateway 미사용</td><td>프라이빗 서브넷 + NAT Gateway</td><td>단기 실습에서 NAT 요금 제거. 노드가 IGW로 ECR 이미지를 직접 수신</td><td>노드에 공인 IP 부여 → 보안그룹에 의존.<br><span class="op">운영: 프라이빗 노드 + NAT 또는 ECR·S3 VPC Endpoint</span></td></tr>
+      <tr><td class="k">EKS API</td><td>private 접근 + public 접근은 <b>관리자 IP /32만</b>. Terraform validation으로 /32 외 입력 거부</td><td>public 전체 개방 / private 전용 + VPN</td><td>로컬 kubectl 접속은 유지하면서 공개 범위를 IP 하나로 축소. 노드↔제어 평면은 VPC 내부</td><td>관리자 IP가 바뀌면 재적용 필요.<br><span class="op">운영: private 전용 + VPN·SSM</span></td></tr>
+      <tr><td class="k">서브넷 · AZ</td><td>2 AZ × (public + private), 제어 평면 ENI는 private</td><td>단일 AZ</td><td>EKS 클러스터와 ALB 모두 서로 다른 AZ의 서브넷 2개 이상 필요</td><td>노드는 1대(실험 시 최대 2대)라 앱 다중 AZ HA는 미검증</td></tr>
+      <tr><td class="k">노드 그룹</td><td>t3.large On-Demand, 20GiB, min 1 / max 2. desired는 Cluster Autoscaler가 관리 (<code>ignore_changes</code>)</td><td>Terraform이 desired 직접 관리</td><td>Autoscaler가 늘린 노드 수를 다음 <code>apply</code>가 되돌리지 않도록 책임 분리</td><td>20GiB 디스크에서 3.6GB 이미지로 DiskPressure 발생 → 배포 전 이미지 크기 점검 추가</td></tr>
+      <tr><td class="k">CI 인증</td><td>GitHub Actions <b>OIDC Role</b>. subject를 저장소 ID + main 브랜치로 고정, 권한은 ECR 2개 저장소 push, 세션 1시간</td><td>장기 Access Key</td><td>GitHub에 AWS 키를 저장하지 않음. 다른 브랜치·포크·이름만 같은 저장소는 Role 사용 불가</td><td>신뢰 정책과 subject 형식을 정확히 관리해야 함</td></tr>
+      <tr><td class="k">애드온 권한</td><td><b>EKS Pod Identity</b>로 LB Controller·Cluster Autoscaler에 ServiceAccount 단위 Role. Autoscaler는 태그가 붙은 ASG만 조정</td><td>노드 IAM Role에 권한 부여</td><td>노드의 모든 파드가 AWS 권한을 공유하지 않도록 최소 권한</td><td>CNI 권한은 실습 단순화를 위해 노드 Role에 부여 (코드 주석에 명시)</td></tr>
+      <tr><td class="k">이미지</td><td>커밋 SHA 태그, 배포는 <b>image digest 고정</b>. 검증한 이미지를 재빌드 없이 push</td><td>latest 태그</td><td>실행 중인 이미지와 소스 커밋을 1:1로 추적, 이전 digest로 즉시 롤백</td><td>ECR 태그는 MUTABLE → 무결성은 digest로 보장.<br><span class="op">운영: 태그 IMMUTABLE</span></td></tr>
+      <tr><td class="k">배포 승인</td><td>digest만 바꾸는 <b>배포 PR</b> 자동 생성 → 머지 시 Argo CD 동기화</td><td>CI가 main에 직접 push</td><td>"이미지 게시 = 배포 승인"이 되지 않도록 분리, 승인 이력이 Git에 남음</td><td>오래된 배포 PR을 늦게 병합하면 롤백이 됨 → 소스 커밋 확인 후 병합 규칙 문서화</td></tr>
+      <tr><td class="k">데이터</td><td>EKS 안 PostgreSQL 단일 replica (실습용 임시 저장)</td><td>RDS</td><td>목적이 앱 배포·운영 검증이라 범위와 비용을 최소화</td><td>영속성·DR 미검증 → 백업·복원은 로컬에서 별도 검증.<br><span class="op">운영: RDS Multi-AZ + PITR</span></td></tr>
+      <tr><td class="k">비용 관리</td><td>실습 시간에만 생성 후 삭제, <code>check-cleanup.sh</code>로 EKS·EC2·EBS·LB·NAT·EIP 0개 확인</td><td>상시 운영</td><td>개인 실습 비용 통제</td><td>상시 데모 없음. ECR 저장 비용은 남고, 청구액 전체는 스크립트 확인 범위 밖</td></tr>
+    </table>
+  </div>
+
+  <div class="sec callout">
+    <h3 style="margin-bottom:3px">운영 환경으로 확장한다면 (계획)</h3>
+    <ul class="dot" style="font-size:8.6pt">
+      <li>노드를 프라이빗 서브넷 2 AZ에 분산하고, NAT 또는 VPC Endpoint로 이미지 수신. 앱은 replica 2 이상 + PodDisruptionBudget</li>
+      <li>EKS API는 private 전용, 관리자 접근은 VPN·SSM 경유. ECR 태그 IMMUTABLE</li>
+      <li>DB는 RDS Multi-AZ + 자동 백업·PITR, 노드 디스크·이미지 크기를 모니터링 지표와 배포 전 검사에 포함</li>
+    </ul>
+  </div>
+
+  <div class="pfoot mono"><span>Project 01 · Movie Review DevOps</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================================================ 5. PROJECT 01 (3/3) -->
+<section class="page">
+  <p class="kicker mono">// PROJECT 01 · 3/3</p>
+  <div class="sec">
+    <h2><span class="n">05</span>운영 실험 및 결과</h2>
     <table>
       <tr><th style="width:17%">실험</th><th>환경 · 방법</th><th style="width:27%">결과</th><th style="width:7%">날짜</th></tr>
       <tr><td class="k">HPA (EKS)</td><td>backend HPA min 1 / max 2, CPU 50%, 인위적 CPU 부하</td><td class="num">1 → 2 → 1</td><td>10.01</td></tr>
@@ -263,7 +307,7 @@
   </div>
 
   <div class="sec">
-    <h2><span class="n">05</span>트러블슈팅 — EKS DiskPressure로 배포 중단</h2>
+    <h2><span class="n">06</span>트러블슈팅 — EKS DiskPressure로 배포 중단</h2>
     <div class="box">
       <dl class="ts">
         <dt class="bad">증상</dt><dd>backend 새 파드가 ContainerStatusUnknown으로 반복 실패, <code>rollout status</code> 타임아웃. Argo CD는 Synced인데 Progressing에서 멈춤. 노드 DiskPressure=True</dd>
@@ -276,7 +320,7 @@
 
   <div class="row c2 sec" style="gap:12px">
     <div>
-      <h2><span class="n">06</span>배운 점</h2>
+      <h2><span class="n">07</span>배운 점</h2>
       <ul class="dot">
         <li><b>Synced ≠ 정상 동작</b> — revision, digest, rollout, API 응답까지 확인</li>
         <li>배포 플랫폼 기준으로 불필요한 의존성·이미지 크기 점검</li>
@@ -285,7 +329,7 @@
       </ul>
     </div>
     <div>
-      <h2><span class="n">07</span>한계 및 향후 계획</h2>
+      <h2><span class="n">08</span>한계 및 향후 계획</h2>
       <ul class="dot">
         <li>앱 멀티 AZ HA, EKS 노드 장애 복구·무중단 배포 미검증</li>
         <li>PostgreSQL·모니터링 데이터 임시 저장 → PVC, 정기 백업, PITR</li>
@@ -298,7 +342,7 @@
   <div class="pfoot mono"><span>Project 01 · Movie Review DevOps</span><span class="pn"></span></div>
 </section>
 
-<!-- ============================================================ 5. PROJECT 02 -->
+<!-- ============================================================ 6. PROJECT 02 -->
 <section class="page">
   <p class="kicker mono">// PROJECT 02</p>
   <h1 style="font-size:17pt">LLM 기반 영화 리뷰 의견 구조화 시스템</h1>
@@ -360,6 +404,71 @@
 
   <div class="pfoot mono"><span>Project 02 · LLM 리뷰 의견 구조화</span><span class="pn"></span></div>
 </section>
+
+<!-- ============================================================ 7. PROJECT 03 -->
+<section class="page">
+  <p class="kicker mono">// PROJECT 03</p>
+  <h1 style="font-size:17pt">포트폴리오 사이트 인프라 — EC2 · Terraform · OIDC 무중단 배포</h1>
+  <dl class="meta">
+    <div><dt>기간</dt><dd>2026.12 ~ 운영 중</dd></div>
+    <div><dt>유형</dt><dd>개인 프로젝트</dd></div>
+    <div><dt>역할</dt><dd>설계 · 구축 · 운영 전체</dd></div>
+    <div><dt>사이트</dt><dd><a href="https://junhui.13-209-214-185.nip.io">junhui.13-209-214-185.nip.io</a></dd></div>
+  </dl>
+  <div class="chips" style="margin-bottom:8px"><span class="chip">Terraform</span><span class="chip">EC2 (t4g.nano)</span><span class="chip">EIP</span><span class="chip">Security Group</span><span class="chip">IAM·OIDC</span><span class="chip">S3</span><span class="chip">SSM Run Command</span><span class="chip">nginx</span><span class="chip">Let's Encrypt</span><span class="chip">GitHub Actions</span></div>
+
+  <div class="sec">
+    <h2><span class="n">01</span>개요 · 배경</h2>
+    <p>이 포트폴리오를 서비스하는 <b>상시 운영 웹 서버</b>입니다. 콘솔로 만들고 수동 배포하던 서버에 <b class="hl">배포 자동화</b>와 <b class="hl">인프라 코드화</b>를 차례로 적용했고, 원칙은 운영 중인 서버를 <b>멈추거나 교체하지 않는 것</b>이었습니다.</p>
+    <div class="flow" style="margin:6px 0 2px"><span>git push</span><i>→</i><span class="on">GitHub Actions (OIDC)</span><i>→</i><span>S3 비공개 버킷</span><i>→</i><span class="on">SSM Run Command</span><i>→</i><span>EC2 nginx</span><i>→</i><span>스모크 테스트</span></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">02</span>구성</h2>
+    <table>
+      <tr><td class="k" style="width:20%">서버</td><td>EC2 t4g.nano (arm64, Ubuntu 24.04), gp3 8GiB, <b>IMDSv2 필수</b>, CPU 크레딧 standard 고정 (초과 요금 방지)</td></tr>
+      <tr><td class="k">네트워크</td><td>탄력적 IP + nip.io 도메인, 보안그룹 인바운드는 80 · 443 공개, 22는 <b>관리자 IP /32만</b></td></tr>
+      <tr><td class="k">HTTPS</td><td>nginx + Let's Encrypt (certbot 자동 갱신), HTTP는 HTTPS로 리다이렉트</td></tr>
+      <tr><td class="k">배포 저장소</td><td>S3 비공개 버킷, 퍼블릭 액세스 차단 4개 항목 모두 적용</td></tr>
+      <tr><td class="k">Terraform State</td><td>버전 관리되는 비공개 S3 버킷, 암호화, S3 잠금(<code>use_lockfile</code>) + 워크플로 <code>concurrency</code>로 동시 실행 방지</td></tr>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">03</span>설계 결정</h2>
+    <table class="dec">
+      <tr><th style="width:16%">항목</th><th style="width:30%">결정</th><th style="width:15%">대안</th><th>고른 이유 · 감수한 것</th></tr>
+      <tr><td class="k">배포 경로</td><td>GitHub Actions → S3 업로드 → <b>SSM Run Command</b>로 EC2에서 동기화</td><td>SSH + scp</td><td>배포에 SSH 키와 22번 포트가 필요 없음. 22번은 관리자 접속용으로만 남김</td></tr>
+      <tr><td class="k">CI 인증</td><td>OIDC Role, subject를 <b>불변 ID 형식</b>(owner@id/repo@id) + main으로 고정</td><td>장기 Access Key</td><td>저장소 이름이 바뀌거나 같은 이름으로 재생성돼도 신뢰가 넘어가지 않음. <code>environment:</code> 사용 시 subject가 바뀌는 점은 주석으로 기록</td></tr>
+      <tr><td class="k">최소 권한</td><td>배포 Role은 버킷의 <code>site/*</code> 쓰기와 <b>이 인스턴스 하나</b>에 대한 <code>AWS-RunShellScript</code> 실행만. EC2 Role은 SSM + <code>site/*</code> 읽기만</td><td>관리형 Full 정책</td><td>키가 유출되거나 워크플로가 잘못돼도 영향 범위가 사이트 파일과 서버 1대로 한정</td></tr>
+      <tr><td class="k">코드화 방식</td><td><b><code>import</code> 블록</b>으로 기존 리소스 16개를 상태로 가져옴</td><td>삭제 후 Terraform으로 재생성</td><td>운영 중인 서버·IP·인증서를 그대로 둔 채 코드화. 보안그룹은 이름을 바꾸면 교체되므로 콘솔에서 만든 이름을 유지</td></tr>
+      <tr><td class="k">안전장치</td><td>EC2 · EIP에 <code>prevent_destroy</code>, AMI 변경은 <code>ignore_changes</code></td><td>제약 없음</td><td>도메인·인증서가 IP에 묶여 있어 실수로 삭제되면 사이트가 끊김. 새 AMI로 서버가 교체되지 않게 함</td></tr>
+      <tr><td class="k">배포 확인</td><td>SSM 실행 결과 Status 확인 + HTTPS 200과 페이지 내용 검사(3회 재시도)</td><td>업로드 성공 = 완료</td><td>"파일을 올렸다"가 아니라 "사이트가 응답한다"를 배포 완료 기준으로 삼음</td></tr>
+    </table>
+  </div>
+
+  <div class="row c2 sec" style="gap:12px">
+    <div>
+      <h2><span class="n">04</span>결과</h2>
+      <ul class="dot">
+        <li><code>terraform plan</code> 결과 <b>No changes</b> — 코드와 실제 인프라 일치, 교체·삭제 없이 코드화</li>
+        <li>장기 Access Key 0개, 배포 경로에서 SSH 제거</li>
+        <li><code>site/</code> 변경을 push하면 업로드부터 스모크 테스트까지 자동 실행</li>
+      </ul>
+    </div>
+    <div>
+      <h2><span class="n">05</span>한계 및 향후 계획</h2>
+      <ul class="dot">
+        <li>단일 EC2 · 단일 AZ라 서버 장애 시 사이트 중단 → 정적 사이트는 S3 + CloudFront가 더 적합</li>
+        <li>nip.io 임시 도메인 → 정식 도메인 + Route 53</li>
+        <li>Terraform에 모니터링·알림·스냅샷 백업 리소스 없음</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pfoot mono"><span>Project 03 · Portfolio Site Infrastructure</span><span class="pn"></span></div>
+</section>
+
 
 <script>
   // 쪽 번호와 넘침 검사 (넘친 쪽은 body[data-overflow] 에 기록)
