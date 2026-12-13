@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Site Infrastructure | 한준희</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="project.css" />
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+<header>
+  <div class="wrap nav mono">
+    <a class="back" href="index.html#projects">← 돌아가기</a>
+    <span class="crumb">&gt; project_03</span>
+    <button class="theme-btn" id="themeBtn">☀ Light</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <p class="eyebrow mono">// Project 03</p>
+    <h1>포트폴리오 사이트 인프라<br />EC2 · Terraform · OIDC 무중단 배포</h1>
+    <div class="chips mono">
+      <span class="chip">Terraform</span><span class="chip">EC2 (t4g.nano)</span><span class="chip">EIP</span><span class="chip">Security Group</span><span class="chip">IAM · OIDC</span>
+      <span class="chip">S3</span><span class="chip">SSM Run Command</span><span class="chip">nginx</span><span class="chip">Let's Encrypt</span><span class="chip">GitHub Actions</span>
+    </div>
+    <dl class="meta">
+      <div><dt>기간</dt><dd>2026.12 ~ 운영 중</dd></div>
+      <div><dt>유형</dt><dd>개인 프로젝트</dd></div>
+      <div><dt>역할</dt><dd>설계 · 구축 · 운영 전체</dd></div>
+      <div><dt>저장소</dt><dd><a href="https://github.com/httpJun/portfolio_web" target="_blank" rel="noopener">httpJun/portfolio_web ↗</a></dd></div>
+    </dl>
+  </div>
+
+  <section>
+    <h2><span class="n">01</span>개요 · 배경</h2>
+    <p>지금 보고 계신 이 사이트를 서비스하는 <b class="hl">상시 운영 웹 서버</b>입니다. 처음에는 콘솔로 EC2·보안그룹·탄력적 IP를 만들고 수동으로 배포했습니다. 이후 <b class="hl">배포 자동화</b>와 <b class="hl">인프라 코드화</b>를 차례로 적용했고, 원칙은 운영 중인 서버를 <b>멈추거나 교체하지 않는 것</b>이었습니다.</p>
+    <div class="flow mono"><span>git push</span><i>→</i><span class="on">GitHub Actions (OIDC)</span><i>→</i><span>S3 비공개 버킷</span><i>→</i><span class="on">SSM Run Command</span><i>→</i><span>EC2 nginx</span><i>→</i><span>스모크 테스트</span></div>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>구성</h2>
+    <div class="tbl"><table>
+      <tr><th>구분</th><th>구성</th></tr>
+      <tr><td>서버</td><td>EC2 t4g.nano (arm64, Ubuntu 24.04), gp3 8GiB, <b>IMDSv2 필수</b>, CPU 크레딧 standard 고정 (초과 요금 방지)</td></tr>
+      <tr><td>네트워크</td><td>탄력적 IP + nip.io 도메인, 보안그룹 인바운드는 80 · 443 공개, 22는 <b>관리자 IP /32만</b></td></tr>
+      <tr><td>HTTPS</td><td>nginx + Let's Encrypt (certbot 자동 갱신), HTTP는 HTTPS로 리다이렉트</td></tr>
+      <tr><td>배포 저장소</td><td>S3 비공개 버킷, 퍼블릭 액세스 차단 4개 항목 모두 적용</td></tr>
+      <tr><td>Terraform State</td><td>버전 관리되는 비공개 S3 버킷, 암호화, S3 네이티브 잠금(<code>use_lockfile</code>)</td></tr>
+    </table></div>
+    <pre><span class="lbl">.github/workflows/deploy.yml (요약)</span><code><span class="k">permissions</span>:
+  id-token: write   <span class="c"># OIDC 토큰 발급 (장기 Access Key 없음)</span>
+<span class="k">concurrency</span>: deploy-production   <span class="c"># 배포는 한 번에 하나만</span>
+<span class="k">steps</span>:
+  - aws s3 sync site/ s3://$BUCKET/site/ --delete
+  - aws ssm send-command --document-name AWS-RunShellScript   <span class="c"># EC2가 S3에서 내려받아 반영</span>
+  - test "$STATUS" = "Success"                                 <span class="c"># SSM 실행 결과 확인</span>
+  - curl $SITE_URL → HTTP 200 + 페이지 내용 확인 (3회 재시도)</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>설계 결정</h2>
+    <div class="tbl"><table class="dec">
+      <tr><th>항목</th><th>결정</th><th>대안</th><th>고른 이유 · 감수한 것</th></tr>
+      <tr><td class="k">배포 경로</td><td>GitHub Actions → S3 업로드 → <b>SSM Run Command</b>로 EC2에서 동기화</td><td>SSH + scp</td><td>배포에 SSH 키와 22번 포트가 필요 없음. 22번은 관리자 접속용으로만 남김</td></tr>
+      <tr><td class="k">CI 인증</td><td>OIDC Role, subject를 <b>불변 ID 형식</b>(owner@id/repo@id) + main으로 고정</td><td>장기 Access Key</td><td>저장소 이름이 바뀌거나 같은 이름으로 재생성돼도 신뢰가 넘어가지 않음. <code>environment:</code> 사용 시 subject가 바뀌는 점은 주석으로 기록</td></tr>
+      <tr><td class="k">최소 권한</td><td>배포 Role은 버킷의 <code>site/*</code> 쓰기와 <b>이 인스턴스 하나</b>에 대한 <code>AWS-RunShellScript</code> 실행만. EC2 Role은 SSM + <code>site/*</code> 읽기만</td><td>관리형 Full 정책</td><td>워크플로가 잘못되거나 권한이 악용돼도 영향 범위가 사이트 파일과 서버 1대로 한정</td></tr>
+      <tr><td class="k">코드화 방식</td><td><b><code>import</code> 블록</b>으로 기존 리소스 16개를 상태로 가져옴</td><td>삭제 후 Terraform으로 재생성</td><td>운영 중인 서버·IP·인증서를 그대로 둔 채 코드화. 보안그룹은 이름을 바꾸면 교체되므로 콘솔에서 만든 이름을 유지</td></tr>
+      <tr><td class="k">안전장치</td><td>EC2 · EIP에 <code>prevent_destroy</code>, AMI 변경은 <code>ignore_changes</code></td><td>제약 없음</td><td>도메인·인증서가 IP에 묶여 있어 실수로 삭제되면 사이트가 끊김. 새 AMI로 서버가 교체되지 않게 함 (OS 업그레이드는 별도 작업)</td></tr>
+      <tr><td class="k">동시 실행</td><td>워크플로 <code>concurrency</code>, State는 S3 잠금</td><td>잠금 없음</td><td>배포가 겹치거나 두 번의 <code>apply</code>가 상태를 덮어쓰는 것을 막음</td></tr>
+      <tr><td class="k">배포 확인</td><td>SSM 실행 결과 Status 확인 + HTTPS 200과 페이지 내용 검사(3회 재시도)</td><td>업로드 성공 = 완료</td><td>"파일을 올렸다"가 아니라 "사이트가 응답한다"를 배포 완료 기준으로 삼음</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>결과</h2>
+    <ul class="list">
+      <li><code>terraform plan</code> 결과 <b class="hl">No changes</b> — 코드와 실제 인프라 일치, 교체·삭제 없이 코드화</li>
+      <li>장기 Access Key 0개, 배포 경로에서 SSH 제거</li>
+      <li><code>site/</code> 변경을 push하면 업로드부터 스모크 테스트까지 자동 실행 — 이 페이지도 그렇게 배포되었습니다</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>한계 및 향후 계획</h2>
+    <div class="grid">
+      <div class="card"><h4>가용성</h4><p class="muted">단일 EC2 · 단일 AZ라 서버 장애 시 사이트 중단 → 정적 사이트는 S3 + CloudFront가 더 적합</p></div>
+      <div class="card"><h4>도메인</h4><p class="muted">nip.io 임시 도메인 → 정식 도메인 + Route 53</p></div>
+      <div class="card"><h4>운영</h4><p class="muted">Terraform에 모니터링·알림·스냅샷 백업 리소스 없음</p></div>
+    </div>
+  </section>
+
+  <nav class="pager mono">
+    <a href="project2.html">← 이전 프로젝트: LLM 리뷰 의견 구조화</a>
+    <a href="index.html#projects">포트폴리오로 →</a>
+  </nav>
+</main>
+
+<footer class="mono">한준희 · Cloud Infrastructure &amp; DevOps Engineer</footer>
+<script>
+const b = document.getElementById("themeBtn");
+const sync = () => (b.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Light" : "☾ Dark");
+sync();
+b.onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); sync(); };
+</script>
+</body>
+</html>

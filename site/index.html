@@ -253,6 +253,20 @@ const DATA = {
       link: "https://github.com/JustJaebbang/capstone",
       detail: "project2.html",
     },
+    {
+      title: "포트폴리오 사이트 인프라 — EC2 · Terraform · OIDC 무중단 배포",
+      date: "2026.12 ~ 운영 중",
+      type: "개인 프로젝트",
+      desc: "지금 보고 계신 이 사이트를 서비스하는 웹 서버입니다. 콘솔로 만든 서버에 배포 자동화와 인프라 코드화를 차례로 적용했고, 운영 중인 서버를 멈추거나 교체하지 않는 것을 원칙으로 했습니다.",
+      points: [
+        "콘솔로 만든 리소스 16개를 Terraform import 블록으로 교체 없이 코드화, State는 S3 + 네이티브 잠금",
+        "GitHub Actions → OIDC → S3 → SSM Run Command로 SSH 없이 배포, 배포 후 HTTPS 스모크 테스트",
+        "배포 Role은 사이트 경로 쓰기와 이 인스턴스 1대에 대한 명령 실행만 허용 (최소 권한)",
+      ],
+      tags: ["Terraform", "EC2", "SSM", "S3", "IAM · OIDC", "nginx"],
+      link: "https://github.com/httpJun/portfolio_web",
+      detail: "project3.html",
+    },
   ],
   education: [
     { title: "삼육대학교 · 인공지능융합학부 인공지능공학전공", date: "2027.02 졸업예정", desc: "전체 학점 4.01 / 4.5 · 전공 학점 4.0 / 4.5", tags: [] },

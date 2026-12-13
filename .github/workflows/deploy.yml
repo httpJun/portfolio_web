@@ -31,7 +31,7 @@ jobs:
 
       - name: Validate site files
         run: |
-          for f in index.html project1.html project2.html project.css; do
+          for f in index.html project1.html project2.html project3.html project.css; do
             test -s "site/$f" || { echo "::error::site/$f 가 없거나 비어 있습니다"; exit 1; }
           done
 
