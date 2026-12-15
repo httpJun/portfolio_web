@@ -164,7 +164,7 @@
       <div class="proj-row">
         <div class="no">03</div>
         <div>
-          <h3>포트폴리오 사이트 인프라 — EC2 · Terraform · OIDC 무중단 배포 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.12 ~ 운영 중 · 개인</span></h3>
+          <h3>포트폴리오 사이트 인프라 — EC2 · Terraform import · SSH 없는 OIDC 배포 <span class="muted mono" style="font-size:8pt;font-weight:400">2026.12 ~ 운영 중 · 개인</span></h3>
           <p style="margin:0 0 4px">콘솔로 만든 웹 서버를 <code>import</code>로 교체 없이 코드화하고, SSH 없이 OIDC → S3 → SSM으로 자동 배포 <span class="muted" style="white-space:nowrap">→ p.7</span></p>
           <div class="chips"><span class="chip">Terraform</span><span class="chip">EC2</span><span class="chip">SSM</span><span class="chip">S3</span><span class="chip">IAM·OIDC</span><span class="chip">nginx</span></div>
         </div>
@@ -183,7 +183,7 @@
     <p class="muted" style="margin-bottom:7px">Movie Review DevOps 프로젝트에서 직접 일으키고 측정한 운영 결과입니다.</p>
     <div class="row c3">
       <div class="box"><div class="metric">11.2s</div><h3>GitOps 자동 롤백</h3><p class="muted" style="margin:0">잘못된 readiness probe 배포를 감지 → git revert → Argo CD 동기화로 복구. HTTP 체크 80/80 성공.</p></div>
-      <div class="box"><div class="metric">3.63GB → 0.97GiB</div><h3>DiskPressure 트러블슈팅</h3><p class="muted" style="margin:0">20GiB 노드의 DiskPressure 원인을 CUDA 패키지로 파악. 롤백 후 CPU-only PyTorch로 이미지 경량화.</p></div>
+      <div class="box"><div class="metric">3.63GB → 0.97GiB</div><h3>DiskPressure 트러블슈팅</h3><p class="muted" style="margin:0">이전 digest 롤백으로 복구 후, 유력 원인인 CUDA 의존성을 빼고 CPU-only PyTorch로 경량화 (ECR·로컬 측정 기준 다름).</p></div>
       <div class="box"><div class="metric">1 → 2 → 1</div><h3>오토스케일링 검증</h3><p class="muted" style="margin:0">CPU 부하로 HPA 파드 확장·축소, Pending 파드 발생 시 Cluster Autoscaler 노드 확장·축소를 EKS에서 확인.</p></div>
       <div class="box"><div class="metric">0 Keys</div><h3>장기 Access Key 제거</h3><p class="muted" style="margin:0">GitHub Actions ↔ AWS를 OIDC Role로 인증. PR에는 AWS 권한을 주지 않고 main에서만 ECR 푸시.</p></div>
       <div class="box"><div class="metric">10,000 rows</div><h3>PostgreSQL 백업·복구</h3><p class="muted" style="margin:0">리뷰 1만 건 합성 데이터 복구 후 행 수·MD5 체크섬 일치 검증. 복구 0.153초.</p></div>
@@ -266,7 +266,7 @@
       <tr><td class="k">네트워크</td><td>워커 노드를 <b>퍼블릭 서브넷</b>에 두고 NAT Gateway 미사용</td><td>프라이빗 서브넷 + NAT Gateway</td><td>단기 실습에서 NAT 요금 제거. 노드가 IGW로 ECR 이미지를 직접 수신</td><td>노드에 공인 IP 부여 → 보안그룹에 의존.<br><span class="op">운영: 프라이빗 노드 + NAT 또는 ECR·S3 VPC Endpoint</span></td></tr>
       <tr><td class="k">EKS API</td><td>private 접근 + public 접근은 <b>관리자 IP /32만</b>. Terraform validation으로 /32 외 입력 거부</td><td>public 전체 개방 / private 전용 + VPN</td><td>로컬 kubectl 접속은 유지하면서 공개 범위를 IP 하나로 축소. 노드↔제어 평면은 VPC 내부</td><td>관리자 IP가 바뀌면 재적용 필요.<br><span class="op">운영: private 전용 + VPN·SSM</span></td></tr>
       <tr><td class="k">서브넷 · AZ</td><td>2 AZ × (public + private), 제어 평면 ENI는 private</td><td>단일 AZ</td><td>EKS 클러스터와 ALB 모두 서로 다른 AZ의 서브넷 2개 이상 필요</td><td>노드는 1대(실험 시 최대 2대)라 앱 다중 AZ HA는 미검증</td></tr>
-      <tr><td class="k">노드 그룹</td><td>t3.large On-Demand, 20GiB, min 1 / max 2. desired는 Cluster Autoscaler가 관리 (<code>ignore_changes</code>)</td><td>Terraform이 desired 직접 관리</td><td>Autoscaler가 늘린 노드 수를 다음 <code>apply</code>가 되돌리지 않도록 책임 분리</td><td>20GiB 디스크에서 3.6GB 이미지로 DiskPressure 발생 → 배포 전 이미지 크기 점검 추가</td></tr>
+      <tr><td class="k">노드 그룹</td><td>t3.large On-Demand, 20GiB, min 1 / max 2. desired는 Cluster Autoscaler가 관리 (<code>ignore_changes</code>)</td><td>Terraform이 desired 직접 관리</td><td>Autoscaler가 늘린 노드 수를 다음 <code>apply</code>가 되돌리지 않도록 책임 분리</td><td>20GiB 디스크에서 3.6GB 이미지가 디스크 압박에 기여한 것으로 판단 → 배포 전 이미지 크기 점검 추가</td></tr>
       <tr><td class="k">CI 인증</td><td>GitHub Actions <b>OIDC Role</b>. subject를 저장소 ID + main 브랜치로 고정, 권한은 ECR 2개 저장소 push, 세션 1시간</td><td>장기 Access Key</td><td>GitHub에 AWS 키를 저장하지 않음. 다른 브랜치·포크·이름만 같은 저장소는 Role 사용 불가</td><td>신뢰 정책과 subject 형식을 정확히 관리해야 함</td></tr>
       <tr><td class="k">애드온 권한</td><td><b>EKS Pod Identity</b>로 LB Controller·Cluster Autoscaler에 ServiceAccount 단위 Role. Autoscaler는 태그가 붙은 ASG만 조정</td><td>노드 IAM Role에 권한 부여</td><td>노드의 모든 파드가 AWS 권한을 공유하지 않도록 최소 권한</td><td>CNI 권한은 실습 단순화를 위해 노드 Role에 부여 (코드 주석에 명시)</td></tr>
       <tr><td class="k">이미지</td><td>커밋 SHA 태그, 배포는 <b>image digest 고정</b>. 검증한 이미지를 재빌드 없이 push</td><td>latest 태그</td><td>실행 중인 이미지와 소스 커밋을 1:1로 추적, 이전 digest로 즉시 롤백</td><td>ECR 태그는 MUTABLE → 무결성은 digest로 보장.<br><span class="op">운영: 태그 IMMUTABLE</span></td></tr>
@@ -313,7 +313,7 @@
         <dt class="bad">증상</dt><dd>backend 새 파드가 ContainerStatusUnknown으로 반복 실패, <code>rollout status</code> 타임아웃. Argo CD는 Synced인데 Progressing에서 멈춤. 노드 DiskPressure=True</dd>
         <dt>분석</dt><dd>노드 디스크 19.93GiB 중 12.71GiB 사용, 이미지 FS 9.45GiB. backend 이미지 약 3.63GB — CPU 노드에 불필요한 CUDA/NVIDIA/Triton 패키지가 uv.lock에 포함</dd>
         <dt>조치</dt><dd>① GitOps로 이전 image digest 즉시 롤백 ② pytorch-cpu 인덱스로 CPU 전용 torch, uv.lock 재생성, <code>uv sync --no-dev --no-cache</code>, apt 캐시 정리</dd>
-        <dt>결과</dt><dd>로컬 이미지 약 <b class="hl">0.97GiB</b>, CUDA 패키지 0개. EKS 롤아웃 성공, DiskPressure=False, Argo CD Healthy</dd>
+        <dt>결과</dt><dd>DiskPressure=False는 CPU 이미지 배포 <b>전</b>에 확인 → 이미지 교체 효과로 단정하지 않음. 이후 로컬 이미지 약 <b class="hl">0.97GiB</b>, CUDA 패키지 0개로 EKS 롤아웃 성공, Argo CD Healthy. 장애 당시 디스크 추이가 없어 GPU 의존성은 유력 원인으로만 기록</dd>
       </dl>
     </div>
   </div>
@@ -408,7 +408,7 @@
 <!-- ============================================================ 7. PROJECT 03 -->
 <section class="page">
   <p class="kicker mono">// PROJECT 03</p>
-  <h1 style="font-size:17pt">포트폴리오 사이트 인프라 — EC2 · Terraform · OIDC 무중단 배포</h1>
+  <h1 style="font-size:17pt">포트폴리오 사이트 인프라 — EC2 · Terraform import · SSH 없는 OIDC 배포</h1>
   <dl class="meta">
     <div><dt>기간</dt><dd>2026.12 ~ 운영 중</dd></div>
     <div><dt>유형</dt><dd>개인 프로젝트</dd></div>

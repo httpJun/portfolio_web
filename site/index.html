@@ -206,7 +206,7 @@ const DATA = {
   ],
   highlights: [
     { metric: "11.2s", title: "GitOps 자동 롤백", desc: "잘못된 readiness probe 배포를 ProgressDeadlineExceeded로 감지 → git revert → Argo CD 동기화로 복구. HTTP 체크 80/80 성공." },
-    { metric: "3.63GB → 0.97GiB", title: "DiskPressure 트러블슈팅", desc: "20GiB 노드에서 발생한 DiskPressure 원인을 CUDA 패키지로 파악. 이전 digest로 롤백 후 CPU-only PyTorch로 이미지 경량화." },
+    { metric: "3.63GB → 0.97GiB", title: "DiskPressure 트러블슈팅", desc: "이전 digest 롤백으로 먼저 복구한 뒤, 유력 원인인 CUDA 의존성을 빼고 CPU-only PyTorch로 이미지 경량화. 두 수치는 ECR·로컬로 측정 기준이 다릅니다." },
     { metric: "1 → 2 → 1", title: "오토스케일링 검증", desc: "CPU 부하로 HPA 파드 확장·축소, Pending 파드 발생 시 Cluster Autoscaler 노드 확장·축소를 EKS에서 확인." },
     { metric: "0 Keys", title: "장기 Access Key 제거", desc: "GitHub Actions ↔ AWS를 OIDC Role로 인증. PR에는 AWS 권한을 주지 않고 main에서만 ECR 푸시." },
     { metric: "10,000 rows", title: "PostgreSQL 백업·복구", desc: "리뷰 1만 건 합성 데이터 복구 후 행 수·체크섬 일치 검증." },
@@ -254,7 +254,7 @@ const DATA = {
       detail: "project2.html",
     },
     {
-      title: "포트폴리오 사이트 인프라 — EC2 · Terraform · OIDC 무중단 배포",
+      title: "포트폴리오 사이트 인프라 — EC2 · Terraform import · SSH 없는 OIDC 배포",
       date: "2026.12 ~ 운영 중",
       type: "개인 프로젝트",
       desc: "지금 보고 계신 이 사이트를 서비스하는 웹 서버입니다. 콘솔로 만든 서버에 배포 자동화와 인프라 코드화를 차례로 적용했고, 운영 중인 서버를 멈추거나 교체하지 않는 것을 원칙으로 했습니다.",
